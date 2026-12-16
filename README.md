@@ -65,3 +65,5 @@ See [BUILDING.md](BUILDING.md).
 - [Voice Maker](https://github.com/RenaudWay/Voice-Maker): type a line, hear it, save it as a WAV or AIFF
 - [Krugerrand Tracker](https://github.com/RenaudWay/Krugerrand-Tracker): the live value of a 1 oz gold Krugerrand, with charts
 - [Drive Downloader](https://github.com/RenaudWay/Drive-Downloader): downloads every file in a Google Drive folder at once
+
+All of them are free software under the GNU General Public License v3 or later.
