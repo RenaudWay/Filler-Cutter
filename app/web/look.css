@@ -1,0 +1,307 @@
+/* Filler Cutter: the agreed "Studio grey" look (mock-up "Both screens, agreed look", 27 Nov).
+   Dark mode ("warm charcoal", 1 Dec) is the html.dark block at the end. */
+* { box-sizing: border-box }
+html, body { margin: 0; min-height: 100% }
+body { font-family: "Avenir Next", Avenir, -apple-system, sans-serif; color: #2E2723;
+       background: linear-gradient(#e7e4df, #dedad4) fixed; -webkit-font-smoothing: antialiased }
+.fc { max-width: 1240px; margin: 0 auto; padding: 22px 26px 40px }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0 }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace }
+@keyframes blink { 50% { opacity: .35 } }
+@keyframes tblink { 50% { color: rgba(255,106,31,.25) } }
+.blink { animation: blink 1s infinite }
+
+/* top panel */
+.top { display: flex; justify-content: space-between; align-items: center; padding: 19px 22px 21px;
+       border-radius: 14px; background: rgba(255,255,255,.55) }
+.brand { font: 500 16px/1 "Avenir Next", Avenir, sans-serif; letter-spacing: .26em; text-transform: uppercase;
+         color: #7a6f68; padding-top: 2px }
+.sw { display: flex; align-items: center; gap: 16px; cursor: pointer; user-select: none }
+.swt { font: 500 13px/1 "Avenir Next", Avenir, sans-serif; letter-spacing: .06em; color: #8a817a; padding-top: 2px }
+.swt.on { color: #2E2723 }
+.track { width: 120px; height: 8px; border-radius: 4px; position: relative; background: #1b1716;
+         box-shadow: inset 0 1px 2px rgba(0,0,0,.6) }
+.cap { position: absolute; top: -11px; width: 18px; height: 28px; border-radius: 5px; background: #dcd7d0;
+       box-shadow: 0 3px 0 #a39c94, 0 5px 8px rgba(0,0,0,.15); transition: left .12s }
+.cap:after { content: ""; position: absolute; left: 3px; right: 3px; top: 13px; height: 2px; border-radius: 1px; background: #76716c }
+.lbl { font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: #8a817a }
+.muted { color: #7a6d66; font-size: 12px }
+
+/* one key family: pill, warm grey, hard shadow; pressed = moved down, no shadow */
+.key { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 34px; padding: 2px 16px 0;
+       line-height: 1; border-radius: 18px; font-size: 12.5px; font-weight: 600; color: #2E2723; background: #dcd7d0;
+       cursor: pointer; user-select: none; white-space: nowrap; box-shadow: 0 3px 0 #a39c94, 0 5px 8px rgba(0,0,0,.15);
+       transition: transform .08s, box-shadow .08s, background .08s }
+.key.down { transform: translateY(3px); box-shadow: none }
+.key:disabled, .key.off { opacity: .45; cursor: default }
+.key.small { height: 30px; font-size: 12px; padding: 2px 14px 0 }
+.led { width: 8px; height: 8px; margin-top: -2px; border-radius: 50%; background: #a39c94; flex: none;
+       transition: background .1s, box-shadow .1s }
+.led.lit, .key.toggle .led { background: #ff6a1f; box-shadow: 0 0 4px rgba(255,106,31,.75) }
+.key.toggle.down .led { background: #a39c94; box-shadow: none }
+.key.pick.down .led { background: #ff6a1f; box-shadow: 0 0 4px rgba(255,106,31,.75) }
+.row1 { display: flex; gap: 12px; align-items: center; margin: 18px 0 6px }
+.row1 .key, .key.light, label.likely.key { background: rgba(255,255,255,.55) }
+
+/* the big pills: START, SAVE CHOICES, MAKE FCP FILE */
+.big { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 2px 24px 0; border-radius: 20px;
+       font-size: 12px; font-weight: 700; letter-spacing: .08em; cursor: pointer; user-select: none; white-space: nowrap;
+       box-shadow: 0 3px 0 #a39c94, 0 5px 8px rgba(0,0,0,.15); transition: transform .08s, box-shadow .08s }
+.big.orange { color: #fff; background: linear-gradient(#ff7a33, #e5541a) }
+.big.lightk { color: #2E2723; background: rgba(255,255,255,.55) }
+.big.down { transform: translateY(3px); box-shadow: none }
+.big:disabled { opacity: .5; cursor: default }
+.big.down:disabled { opacity: 1 }
+#start:disabled { opacity: 1; cursor: default }  /* START never looks greyed */
+
+/* dark display */
+.display { border-radius: 10px; padding: 14px 30px; margin-top: 16px; background: linear-gradient(#1b1817, #0f0d0c);
+           box-shadow: inset 0 2px 6px rgba(0,0,0,.8), 0 1px 0 #fff }
+.dgroup { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px }
+.dgroup > div { text-align: center; min-width: 70px }
+.seg { font: 500 24px/1 ui-monospace, "SF Mono", Menlo, monospace; color: #ff6a1f; letter-spacing: .04em;
+       font-variant-numeric: tabular-nums; white-space: nowrap }
+.seg.name { max-width: 34vw; overflow: hidden; text-overflow: ellipsis }
+.dl { font-size: 9px; letter-spacing: .2em; text-transform: uppercase; margin-top: 6px; color: #a99c93 }
+.dline { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; padding-top: 12px;
+         border-top: 1px solid #2b2522; font: 500 13px ui-monospace, "SF Mono", Menlo, monospace; color: #ff6a1f; letter-spacing: .08em }
+.dline .text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ladder { display: flex; gap: 5px; flex: none }
+.ladder i { display: block; width: 26px; height: 7px; border-radius: 2px; background: #3a3330 }
+.ladder i.done { background: #ff6a1f }
+.ladder i.now { background: #ff6a1f; box-shadow: 0 0 4px rgba(255,106,31,.75); animation: blink 1s infinite }
+
+/* the warning line under the display */
+.msg { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 12px; padding: 0 6px; font-size: 12.5px }
+.msg[hidden] { display: none }
+.msg .keys { display: flex; gap: 10px; flex: none }
+.logbox { margin-top: 10px; max-height: 260px; overflow: auto; padding: 12px 16px; border-radius: 10px; background: #141110;
+          color: #e9dfd6; font: 11.5px/1.5 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap;
+          box-shadow: inset 0 2px 5px rgba(0,0,0,.7) }
+.logbox[hidden] { display: none }
+
+/* light panels */
+.panel { border-radius: 14px; background: rgba(255,255,255,.55); padding: 18px 20px; margin-top: 16px }
+.ph { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 13px; font-weight: 600 }
+.ph .lbl { font-weight: 400 }
+a.lbl { text-decoration: none; cursor: pointer }
+a.lbl:hover { color: #2E2723 }
+.hset { display: flex; flex-wrap: wrap; gap: 16px 22px; align-items: flex-end; font-size: 13px }
+.hset .lbl { display: block; margin-bottom: 8px }
+.hset .pair { display: flex; gap: 10px; align-items: center }
+
+/* dark pickers (real selects, styled as the display) */
+.sel { display: inline-flex; position: relative; height: 36px; min-width: 150px; border-radius: 8px; background: #141110;
+       box-shadow: inset 0 2px 5px rgba(0,0,0,.7) }
+.sel select, .sel input { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; padding: 0 36px 0 14px;
+       border: 0; background: transparent; color: #ff6a1f; font: 500 15px ui-monospace, "SF Mono", Menlo, monospace;
+       outline: none; cursor: pointer }
+.sel input { cursor: text; padding-right: 14px }
+.sel input::placeholder { color: #6b605a }
+.sel:after { content: "▾"; position: absolute; right: 14px; top: 10px; color: #8f857e; font-size: 11px; pointer-events: none }
+.sel.text:after { content: none }
+.sel select option { color: #2E2723 }
+.sel:focus-within { box-shadow: inset 0 2px 5px rgba(0,0,0,.7), 0 0 0 2px rgba(255,106,31,.45) }
+
+/* interview slots */
+.slots .slot { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.55);
+               margin-bottom: 10px; cursor: pointer }
+.slots .slot.on { box-shadow: inset 0 0 0 1.5px #ff6a1f }
+.slots .slot.empty { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(122,111,104,.35); color: #8a817a; cursor: default }
+.slots .slot.idle { cursor: default }
+.snum { display: inline-flex; align-items: center; justify-content: center; width: 31px; height: 31px; flex: none; border-radius: 7px;
+        background: #141110; color: #ff6a1f; font: 500 15px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .06em }
+.slot.empty .snum { color: #5a4f49 }
+.slot .nm { flex: 1; min-width: 0; font-size: 13px; line-height: 1.4 }
+.slot .nm b { white-space: pre }
+.slot .acts { display: flex; gap: 8px; flex: none }
+.stat { display: inline-flex; align-items: center; justify-content: center; height: 31px; padding: 0 12px; border-radius: 7px; flex: none;
+        font: 500 15px ui-monospace, "SF Mono", Menlo, monospace; color: #ff6a1f; background: #141110; letter-spacing: .06em }
+.stat.blink { animation: tblink 1s infinite }
+.slotsh { margin: 22px 0 10px }
+
+/* small inline form (+ new speaker) */
+.inline { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; margin-top: 16px; padding-top: 14px;
+          border-top: 1px solid rgba(122,111,104,.25) }
+.inline[hidden] { display: none }
+
+/* ---- review screen (mock-up A v16 + shared top) ---- */
+.row1 .spacer { flex: 1 }
+.row1 .where { font: 500 13px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .08em; color: #7a6d66;
+               white-space: pre; overflow: hidden; text-overflow: ellipsis; max-width: 50vw }
+.display.wide { padding: 14px 40px }
+.display.wide .dgroup { max-width: max(560px, calc(66.7vw - 120px)); margin: 0 auto }
+.people { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 18px 0 8px }
+.person .hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 13px; font-weight: 600 }
+.person .hd small { font-weight: 400; color: #7a6d66 }
+.num { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 38px; font: 500 24px/1 ui-monospace, "SF Mono", Menlo, monospace;
+       font-variant-numeric: tabular-nums; border-radius: 8px; background: #141110; color: #ff6a1f; box-shadow: inset 0 2px 5px rgba(0,0,0,.7) }
+input.fader { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 30px; margin: 4px 0 6px; background: transparent; cursor: pointer }
+input.fader:focus { outline: none }
+input.fader::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: #1b1716; box-shadow: inset 0 1px 2px rgba(0,0,0,.6) }
+input.fader::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 28px; margin-top: -10px; border-radius: 5px; border: 0;
+       background: linear-gradient(#76716c, #76716c) center 13px / 12px 2px no-repeat, #dcd7d0;
+       box-shadow: 0 3px 0 #a39c94, 0 5px 8px rgba(0,0,0,.15) }
+input.fader::-moz-range-track { height: 8px; border-radius: 4px; background: #1b1716 }
+input.fader::-moz-range-thumb { width: 18px; height: 28px; border-radius: 5px; border: 0; background: #dcd7d0; box-shadow: 0 3px 0 #a39c94 }
+label.likely { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; margin: 8px 0 4px }
+.people { margin-bottom: 22px }
+label.likely input { display: none }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px }
+.filters .key { height: 30px; font-size: 12px; padding: 2px 14px 0; background: rgba(255,255,255,.55) }
+.filters .key b { font: 500 12px ui-monospace, "SF Mono", Menlo, monospace; color: #7a6d66; margin-left: 2px }
+table.rows { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 13px }
+table.rows td { padding: 9px 8px; vertical-align: middle; background: rgba(255,255,255,.55) }
+table.rows td:first-child { border-radius: 10px 0 0 10px; padding-left: 12px } table.rows td:last-child { border-radius: 0 10px 10px 0; padding-right: 12px }
+table.rows tr.hidden { display: none }
+.tc { font: 500 12px ui-monospace, "SF Mono", Menlo, monospace; color: #7a6d66; white-space: nowrap }
+.tc small { display: block; color: #a39c94; font-size: 10.5px; margin-top: 2px }
+.who { display: inline-flex; align-items: center; justify-content: center; min-width: 54px; height: 26px; border-radius: 8px; font-size: 11px; font-weight: 600;
+       letter-spacing: .06em; color: #fff; background: linear-gradient(#4a6f8c, #33516a); box-shadow: 0 2px 0 #23384a; line-height: 1;
+       padding: 2px 0 0 .06em; cursor: pointer; user-select: none; text-transform: uppercase }
+.who.host { background: linear-gradient(#7a8a66, #5c6a4a); box-shadow: 0 2px 0 #414b33 }
+.who.unsure { outline: 1.5px dashed rgba(46,39,35,.55); outline-offset: 2px }
+.who.changed { outline: 2px solid #ff6a1f; outline-offset: 2px }
+.who.none { background: #a39c94; box-shadow: 0 2px 0 #7a6f68 }
+td.wd b { font-weight: 600 }
+td.wd .lbl { margin-top: 3px }
+td.wd .note { font-size: 11.5px; color: #a6542a; margin-top: 3px; max-width: 260px }
+td.wd .why { font-size: 11.5px; color: #7a6d66; margin-top: 3px; max-width: 260px }
+.key.cut { height: 38px; min-width: 84px; padding: 2px 17px 0 18px; gap: 11px; font-size: 13px; letter-spacing: .02em }
+.key.cut .led { background: #a39c94; box-shadow: none }
+.key.cut.down .led { background: #ff6a1f; box-shadow: 0 0 4px rgba(255,106,31,.75) }
+.key.cut[hidden] { display: none }
+td.hear { white-space: nowrap }
+.key.play { padding: 2px 15px 0 19px; height: 32px; font-size: 12px }
+.key.play .tri { width: 9px; height: 10px; margin-top: -2px; overflow: visible; fill: #8a817a; transition: fill .1s }
+.key.play.down .tri { fill: #ff6a1f; filter: drop-shadow(0 0 4px rgba(255,106,31,.75)) }
+.key.play:disabled { opacity: .4; cursor: default }
+td.hear .key + .key { margin-left: 8px }
+@media (max-width: 1050px) { .key.orig { display: none } td.hear .key + .key { margin-left: 0 } }
+td.ctx { color: #7a6d66; font-size: 12px } td.ctx b { color: #2E2723 }
+.foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 16px 0 18px; margin-top: 4px;
+        background: linear-gradient(rgba(222,218,212,0), #dedad4 35%) }
+.foot .muted { margin-right: auto }
+.empty-note { padding: 30px; text-align: center; color: #7a6d66; font-size: 13px }
+
+/* ---- dark mode: "warm charcoal" (mock-up "Dark mode warm charcoal", approved 1 Dec) ----
+   Deep charcoal with a touch of warm grey; green, glowing text on the screen; no orange.
+   Pressed keys lose their shadow and get a thin glowing green edge; the Claude toggle only goes out. */
+
+/* angle switching page (11 Dec, from the approved mock-up) */
+a.key { text-decoration: none }
+.aspanel .ph { flex-wrap: wrap; row-gap: 12px }
+.aspanel .ph .pair { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; min-width: 0; max-width: 100% }
+.aspanel .ph .sel { min-width: 0; width: 240px; max-width: 100% }
+.aspanel .ph #a-cut { overflow-wrap: anywhere }
+/* angles page top: the interview and layout boxes stacked on the left, lined up with the boxes below */
+.aspanel .ph.stack { flex-direction: column; align-items: flex-start; justify-content: flex-start }
+.aspanel .ph b { font-weight: 600 }
+.asub { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 10px }
+.aspanel .asub:first-of-type { margin-top: 4px }
+.asub .hint { font-size: 11.5px; color: #7a6d66 }
+.angles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px }
+.acard { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; min-width: 0;
+         box-shadow: inset 0 0 0 1.5px rgba(122,111,104,.25) }
+.acard .top2 { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: #7a6d66; min-width: 0 }
+.acard .top2 span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.aname { display: inline-flex; align-items: center; justify-content: center; min-width: 31px; height: 31px; padding: 0 9px; border-radius: 7px;
+         background: #141110; color: #ff6a1f; font: 500 13px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .04em; white-space: nowrap; flex: none }
+.acard .sel { min-width: 0; width: 100%; height: 32px }
+.acard .sel select { height: 32px; font-size: 13.5px }
+.acard .sel:after { top: 8px }
+.mics { display: flex; gap: 22px; align-items: flex-end; flex-wrap: wrap }
+.mics .lbl { display: block; margin-bottom: 8px }
+.krow { display: flex; flex-wrap: wrap; gap: 12px; align-items: center }
+.krow + .krow { margin-top: 12px }
+.pace { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px }
+.pace .hd { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 600; margin-bottom: 2px }
+.pace .num { width: auto; min-width: 48px; padding: 0 8px; height: 32px; font-size: 18px }
+.pace small { display: block; font-size: 11px; color: #7a6d66; margin-top: -2px }
+.afoot { display: flex; justify-content: flex-start; align-items: center; gap: 14px; margin-top: 20px; padding-top: 16px;
+         border-top: 1px solid rgba(122,111,104,.25) }
+.afoot .muted { max-width: 640px }
+.afoot .pair { display: flex; gap: 12px; align-items: center; flex: none }
+@media (max-width: 1050px) { .angles, .pace { grid-template-columns: repeat(2, 1fr) } .afoot { flex-wrap: wrap } }
+/* review: clip volume, under the filter keys: "Volume" above; the dB box left of the line, centred with it */
+.volrow { margin: 4px 0 22px }
+.volrow .vol { display: inline-flex; flex-direction: column; gap: 6px }
+.volrow .vol .lbl { color: #3d3532 }
+.volrow .vline { display: flex; align-items: center; gap: 12px }
+.volrow .vol .num { min-width: 52px; font: 500 13px ui-monospace, "SF Mono", Menlo, monospace; text-align: center }
+.volrow .vtrack { position: relative; display: block; width: 150px }
+.volrow .vol .fader { width: 150px; margin: 0 }
+/* +6 and +12 under the line (the thumb is 18px wide, so its centre runs 9px..141px) */
+.volrow .vtick { position: absolute; top: 100%; margin-top: -2px; left: calc(9px + var(--p) * 132px); transform: translateX(-50%);
+  font: 500 9px/1 ui-monospace, "SF Mono", Menlo, monospace; color: #7a6d66; pointer-events: none }
+html.dark { --case1: #211f1d; --case2: #1a1817; --panel: #2f2c2a; --key: #5a5653; --keydown: #4f4b48; --keylight: #6e6965; --edge: #0f0d0c;
+     --ink: #e6e8e5; --label: #a59f99; --ledoff: #78726d; --rim: rgba(255,255,255,.06); --emptyline: rgba(158,150,143,.3);
+     --lit: #6ff2a0; --litglow: 0 0 8px rgba(111,242,160,.45); --litglow2: 0 0 6px rgba(111,242,160,.7); --dlabel: #7f9387;
+     --actglow: rgba(111,242,160,.75); color-scheme: dark }
+@keyframes tblinkg { 50% { color: rgba(111,242,160,.25); text-shadow: none } }
+html.dark body { color: var(--ink); background: linear-gradient(var(--case1), var(--case2)) fixed }
+html.dark .top, html.dark .panel, html.dark .slots .slot, html.dark table.rows td { background: var(--panel) }
+html.dark .brand, html.dark .swt.on, html.dark a.lbl:hover, html.dark td.ctx b { color: var(--ink) }
+html.dark .swt, html.dark .lbl, html.dark .muted, html.dark .row1 .where, html.dark .person .hd small, html.dark .filters .key b,
+html.dark .tc, html.dark td.wd .why, html.dark td.ctx, html.dark .empty-note { color: var(--label) }
+html.dark .tc small { color: var(--ledoff) }
+html.dark td.wd .note { color: #d0a47f }
+html.dark .cap { background: var(--key); box-shadow: 0 3px 0 var(--edge), 0 5px 8px rgba(0,0,0,.35) }
+html.dark .cap:after { background: var(--ink); opacity: .7 }
+
+/* keys */
+html.dark .key { color: var(--ink); background: var(--key); box-shadow: 0 3px 0 var(--edge), 0 5px 8px rgba(0,0,0,.35) }
+html.dark .row1 .key, html.dark .key.light, html.dark label.likely.key { background: var(--keylight) }
+html.dark .filters .key:not(.down) { background: var(--key) }
+html.dark .big, html.dark .big.orange, html.dark .big.lightk { color: var(--ink); background: var(--keylight);
+     box-shadow: 0 3px 0 var(--edge), 0 5px 8px rgba(0,0,0,.35) }
+html.dark .key.down, html.dark .big.down { background: var(--keydown);
+     box-shadow: inset 0 0 0 1px rgba(111,242,160,.6), 0 0 10px rgba(111,242,160,.2) }
+html.dark .key.toggle.down { box-shadow: none }
+html.dark .led, html.dark .key.toggle.down .led, html.dark .key.cut .led { background: var(--ledoff); box-shadow: none }
+html.dark .led.lit, html.dark .key.toggle .led, html.dark .key.pick.down .led, html.dark .key.cut.down .led {
+     background: var(--lit); box-shadow: 0 0 5px var(--actglow) }
+html.dark .key.toggle.down .led { background: var(--ledoff); box-shadow: none }
+html.dark .key.play .tri { fill: var(--label) }
+html.dark .key.play.down .tri { fill: var(--lit); filter: drop-shadow(0 0 3px var(--actglow)) }
+
+/* the screen keeps its dark background; text turns green and glows */
+html.dark .display { box-shadow: inset 0 2px 6px rgba(0,0,0,.8), 0 1px 0 var(--rim) }
+html.dark .seg, html.dark .dline, html.dark .snum, html.dark .stat, html.dark .num, html.dark .sel select, html.dark .sel input {
+     color: var(--lit); text-shadow: var(--litglow) }
+html.dark .dl { color: var(--dlabel) }
+html.dark .ladder i.done { background: var(--lit); box-shadow: var(--litglow2) }
+html.dark .ladder i.now { background: var(--lit); box-shadow: var(--litglow2) }
+html.dark .stat.blink { animation-name: tblinkg }
+html.dark .sel { box-shadow: inset 0 2px 5px rgba(0,0,0,.7), 0 1px 0 var(--rim) }
+html.dark .sel:focus-within { box-shadow: inset 0 2px 5px rgba(0,0,0,.7), 0 0 0 2px rgba(111,242,160,.45) }
+html.dark .slot.empty .snum { color: #4f4843; text-shadow: none }
+html.dark .num { box-shadow: inset 0 2px 5px rgba(0,0,0,.7), 0 1px 0 var(--rim) }
+
+/* slots, rows, faders */
+html.dark .slots .slot.on { box-shadow: inset 0 0 0 1.5px var(--lit), 0 0 8px rgba(111,242,160,.2) }
+html.dark .slots .slot.empty { background: transparent; box-shadow: inset 0 0 0 1.5px var(--emptyline); color: var(--label) }
+html.dark .inline { border-top-color: var(--emptyline) }
+html.dark .who.unsure { outline-color: rgba(230,232,229,.55) }
+html.dark .who.changed { outline-color: var(--lit) }
+html.dark .who.none { background: var(--ledoff); box-shadow: 0 2px 0 var(--edge) }
+html.dark input.fader::-webkit-slider-thumb { background: linear-gradient(var(--ink), var(--ink)) center 13px / 12px 2px no-repeat, var(--key);
+     box-shadow: 0 3px 0 var(--edge), 0 5px 8px rgba(0,0,0,.35) }
+html.dark input.fader::-moz-range-thumb { background: var(--key); box-shadow: 0 3px 0 var(--edge) }
+html.dark .foot { background: linear-gradient(rgba(26,24,23,0), var(--case2) 35%) }
+
+/* angle switching panel, dark */
+html.dark .acard { box-shadow: inset 0 0 0 1.5px var(--emptyline) }
+html.dark .acard .top2, html.dark .asub .hint, html.dark .pace small { color: var(--label) }
+html.dark .aname { color: var(--lit); text-shadow: var(--litglow) }
+html.dark .afoot { border-top-color: var(--emptyline) }
+html.dark .volrow .vtick { color: #a99d95 }
+html.dark .volrow .vol .lbl { color: #e6ddd5 }
+/* review volume only: the thumb in the Claude toggle's lighter colour, for contrast (16 Dec) */
+.volrow input.fader::-webkit-slider-thumb { background: linear-gradient(#76716c, #76716c) center 13px / 12px 2px no-repeat, #f4f3f0 }
+.volrow input.fader::-moz-range-thumb { background: #f4f3f0 }
+html.dark .volrow input.fader::-webkit-slider-thumb { background: linear-gradient(var(--ink), var(--ink)) center 13px / 12px 2px no-repeat, var(--keylight) }
+html.dark .volrow input.fader::-moz-range-thumb { background: var(--keylight) }
+.big:disabled { opacity: .55; cursor: default }
+.row1 .key.off { opacity: .45; cursor: default }
+.row1 .key[hidden] { display: none }

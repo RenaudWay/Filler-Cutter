@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Filler Cutter guide</title>
+<!-- Made from the Voice Maker guide template (16 Dec 2026). Uses the app's own look.css; print with build-guide.sh. -->
+<link rel="stylesheet" href="look.css">
+<style>
+  @page { size: A4; margin: 0 }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  body { background: #e7e4df; font-size: 12px; line-height: 1.5 }
+  .page { width: 210mm; height: 297mm; padding: 14mm 15mm 12mm; position: relative; overflow: hidden;
+          background: linear-gradient(#e7e4df, #dedad4); page-break-after: always }
+  .page:last-child { page-break-after: auto }
+  .top { padding: 14px 20px }
+  .top img { width: 34px; height: 34px; border-radius: 8px; display: block }
+  .top .pg { font: 500 11px/1 "Avenir Next", Avenir, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #8a817a }
+  .display.cover { margin-top: 12px; padding: 18px 30px 14px; box-shadow: none }
+  .cover h1 { margin: 0; font: 500 38px/1.1 ui-monospace, "SF Mono", Menlo, monospace; color: #ff6a1f; letter-spacing: .04em;
+              text-shadow: 0 0 10px rgba(255,106,31,.35) }
+  .cover p { margin: 6px 0 14px; font: 500 14px/1.45 ui-monospace, "SF Mono", Menlo, monospace; color: #6e625b }
+  .cover .dgroup { border-top: 1px solid #2b2522; padding-top: 14px }
+  .cover .seg { font-size: 20px }
+  .panel { margin-top: 12px; padding: 14px 20px 12px; border-radius: 14px; background: rgba(255,255,255,.55) }
+  h2 { margin: 0 0 8px; font: 600 10px/1 "Avenir Next", Avenir, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #8a817a }
+  h3 { margin: 0 0 3px; font-size: 13px; font-weight: 600 }
+  p { margin: 0 0 8px }
+  .shot { display: block; width: 88%; margin: 2px auto 0; border-radius: 10px; border: 1px solid #cfc9c2 }
+  .crop { width: 88%; height: 127mm; margin: 2px auto 0; overflow: hidden; border-radius: 10px; border: 1px solid #cfc9c2 }
+  .crop .shot { width: 100%; margin: 0; border: 0; border-radius: 0 }
+  .cap-note { text-align: center; margin-top: 8px; font-size: 10.5px; color: #7a6d66 }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+  .warn { display: flex; gap: 10px; align-items: flex-start; margin-top: 4px; font-size: 11.5px }
+  .warn b.dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: #ff6a1f }
+  ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s }
+  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 8px 0;
+                border-top: 1px solid rgba(46,39,35,.1) }
+  ol.steps li:first-child { border-top: 0; padding-top: 2px }
+  ol.steps li:before { content: counter(s, decimal-leading-zero); display: flex; align-items: center; justify-content: center;
+                height: 30px; border-radius: 6px; background: linear-gradient(#1b1817, #0f0d0c); color: #ff6a1f;
+                font: 500 14px/1 ui-monospace, "SF Mono", Menlo, monospace; box-shadow: inset 0 2px 5px rgba(0,0,0,.7) }
+  ol.steps p { margin: 0 }
+  .chip { display: inline-flex; align-items: center; height: 21px; padding: 1px 10px 0; margin: 0 2px; border-radius: 11px;
+          font-size: 10px; font-weight: 700; letter-spacing: .05em; vertical-align: 1px; white-space: nowrap;
+          box-shadow: 0 2px 0 #a39c94; background: #dcd7d0; color: #2E2723 }
+  .chip.orange { color: #fff; background: linear-gradient(#ff7a33, #e5541a) }
+  .chip.white { background: rgba(255,255,255,.85) }
+  .lcd { font: 500 11px ui-monospace, "SF Mono", Menlo, monospace; color: #ff6a1f; background: #141110;
+         padding: 1px 6px; border-radius: 4px; white-space: nowrap }
+  ul.tips { margin: 0; padding-left: 16px }
+  ul.tips li { margin-bottom: 5px }
+  .foot { position: absolute; left: 15mm; right: 15mm; bottom: 9mm; display: flex; justify-content: space-between;
+          font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #9a9089 }
+  .big, .key, .cap, .display, .sel { box-shadow: none !important }
+  .top { box-shadow: none }
+  .mac { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 12px 20px; border-radius: 14px;
+         background: rgba(255,255,255,.55); font-size: 12px }
+  .mac .lcd { flex: none; font-size: 12px; padding: 4px 9px }
+
+  /* the folder tree */
+  .tree { margin: 4px 0 6px; padding: 14px 18px; border-radius: 10px; background: linear-gradient(#1b1817, #0f0d0c);
+          box-shadow: inset 0 2px 6px rgba(0,0,0,.8); font: 500 11px/1.75 ui-monospace, "SF Mono", Menlo, monospace; color: #e9e3dc }
+  .tree .o { color: #ff6a1f }
+  .tree .n { color: #8f8379 }
+  .tree div { white-space: pre }
+  table.parts { width: 100%; border-collapse: collapse }
+  table.parts td { padding: 6px 0; border-top: 1px solid rgba(46,39,35,.1); vertical-align: top }
+  table.parts tr:first-child td { border-top: 0 }
+  table.parts td:first-child { width: 150px; font-weight: 600 }
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1 ============ -->
+<section class="page">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:14px"><img src="icon.png" alt=""><span class="brand">RenaudWay · Filler Cutter</span></div>
+    <span class="pg">Guide</span>
+  </div>
+
+  <div class="display cover">
+    <h1>FILLER CUTTER</h1>
+    <p>Cuts the ums, ers and false starts out of an interview, and can switch camera angles, for Final Cut Pro.</p>
+    <div class="dgroup">
+      <div><div class="seg">FCPXML</div><div class="dl">In and out</div></div>
+      <div><div class="seg">HOST·GUEST</div><div class="dl">Two people</div></div>
+      <div><div class="seg">4</div><div class="dl">Interviews kept</div></div>
+      <div><div class="seg">OFFLINE</div><div class="dl">Runs on the Mac</div></div>
+    </div>
+  </div>
+
+  <div class="mac">
+    <span class="lcd">FOR APPLE MAC</span>
+    <span>Apple Silicon Macs only (M1 or later), with <b>macOS 14 Sonoma or later</b>, and Final Cut Pro.
+      It needs about 2.1 GB of space. It doesn't run on Intel Macs, Windows, iPhone or iPad.</span>
+  </div>
+
+  <div class="panel">
+    <h2>What it is</h2>
+    <p>You export an interview from Final Cut Pro as XML and put it in a folder with its sound. Filler Cutter listens to it,
+       writes down every word, finds the ums, ers and false starts, and shows them to you to check. Then it makes a new
+       Final Cut file with those bits cut out, or marked for you to decide. It can also switch between your camera angles,
+       following who is talking. Speech recognition is built in, so it works without the internet.</p>
+    <div class="crop"><img class="shot" src="screen-interviews.png" alt="The Interviews page"></div>
+    <div class="cap-note">The Interviews page: start a new interview at the top; your last four interviews are listed below.</div>
+  </div>
+
+  <div class="foot"><span>RenaudWay Corp</span><span>Filler Cutter guide · 1 / 4</span></div>
+</section>
+
+<!-- ============ PAGE 2 ============ -->
+<section class="page">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:14px"><img src="icon.png" alt=""><span class="brand">RenaudWay · Filler Cutter</span></div>
+    <span class="pg">Install it</span>
+  </div>
+
+  <div class="panel">
+    <h2>Install it</h2>
+    <ol class="steps">
+      <li><div><h3>Unzip it</h3><p>Double-click <b>Filler Cutter.zip</b>. The Filler Cutter app appears next to it.</p></div></li>
+      <li><div><h3>Move it into Applications</h3><p>Drag <b>Filler Cutter</b> into the <b>Applications</b> folder in Finder. You can drag it to the Dock too.</p></div></li>
+      <li><div><h3>Open it</h3><p>Double-click Filler Cutter in Applications, or find it in Launchpad or Spotlight. It opens in its own window,
+        with its icon in the Dock. The first time, allow it as shown below.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="panel">
+    <h2>The first time you open it</h2>
+    <p>Filler Cutter doesn't come from the App Store, so the Mac asks you to allow it once. After that it opens normally.</p>
+    <ol class="steps">
+      <li><div><h3>A warning appears</h3>
+        <p>It says <b>“Filler Cutter” Not Opened</b>, because Apple couldn't check it. Press <span class="chip white">Done</span>
+           (or <span class="chip white">OK</span>). <b>Don't press Move to Bin</b>, which throws the app away.</p></div></li>
+      <li><div><h3>Allow it in System Settings</h3>
+        <p>Open <b>System Settings → Privacy &amp; Security</b> and scroll down to <b>Security</b>. You'll see
+           <b>“Filler Cutter” was blocked</b>. Press <span class="chip">Open Anyway</span>.</p></div></li>
+      <li><div><h3>Confirm</h3>
+        <p>Press <span class="chip">Open Anyway</span> once more, then type your Mac password or use Touch ID.
+           Filler Cutter opens and is allowed from now on.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="panel">
+    <h2>Claude (optional)</h2>
+    <p>With the <span class="chip"><span style="color:#ff6a1f">●</span>&nbsp;Claude toggle</span> on, Claude double-checks the words,
+       finds false starts and helps tell who is talking. It needs <b>Claude Code</b> installed and signed in on the Mac
+       (open the Code tab in the Claude app once, or see claude.com/claude-code). Only the written text goes to Claude, never the sound.</p>
+    <p style="margin:0">If it isn't set up, the black screen says <span class="lcd">CLAUDE CODE ISN'T SET UP ON THIS MAC</span> with the steps.
+       Press <span class="chip">OK</span> and carry on: everything else works with Claude off.</p>
+  </div>
+
+  <div class="panel">
+    <h2>What it touches</h2>
+    <p style="margin:0">Filler Cutter only reads and writes inside its own folder, <b>Movies → Filler Cutter Files</b>, plus its
+       settings and log in your Library. It doesn't need the internet, except for Claude. It never opens or changes Final Cut Pro: you import the files it makes yourself.</p>
+  </div>
+
+  <div class="foot"><span>RenaudWay Corp</span><span>Filler Cutter guide · 2 / 4</span></div>
+</section>
+
+<!-- ============ PAGE 3 ============ -->
+<section class="page">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:14px"><img src="icon.png" alt=""><span class="brand">RenaudWay · Filler Cutter</span></div>
+    <span class="pg">Your files</span>
+  </div>
+
+  <div class="panel">
+    <h2>The Filler Cutter Files folder</h2>
+    <p>The first time it opens, Filler Cutter makes this folder for you, on any Mac. Everything it works on lives here:</p>
+    <div class="tree"><div><span class="n">Movies</span></div><div><span class="n">└─</span> <span class="o">Filler Cutter Files</span></div><div>   <span class="n">├─</span> <span class="o">Way 2</span>                                <span class="n">one folder per interview</span></div><div>   <span class="n">│   ├─</span> Way 2.fcpxmld                    <span class="n">exported from Final Cut (you add)</span></div><div>   <span class="n">│   ├─</span> Way 2 - All Host.wav             <span class="n">the host's mic (you add)</span></div><div>   <span class="n">│   ├─</span> Way 2 - All Guest.wav            <span class="n">the guest's mic (you add)</span></div><div>   <span class="n">│   ├─</span> Way 2 (mixed).wav                <span class="n">one mixed WAV instead (you add)</span></div><div>   <span class="n">│   ├─</span> report, review, choices.json     <span class="n">the app's working files</span></div><div>   <span class="n">│   ├─</span> Way 2 (fillers cut v1).fcpxml     <span class="n">made by Export</span></div><div>   <span class="n">│   └─</span> Way 2 (fillers cut v1) (angles).fcpxml</div><div>   <span class="n">├─</span> <span class="o">Next interview</span>                       <span class="n">…</span></div><div>   <span class="n">└─</span> <span class="o">To delete</span>                            <span class="n">older interviews end up here</span></div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Set up an interview</h2>
+    <ol class="steps">
+      <li><div><h3>Make a folder for it</h3>
+        <p>In <b>Filler Cutter Files</b>, make a new folder and give it the interview's name, for example <b>Way 2</b>.</p></div></li>
+      <li><div><h3>Export the XML from Final Cut Pro</h3>
+        <p>Select the project, choose <b>File → Export XML…</b> and save it into that folder.</p></div></li>
+      <li><div><h3>Add the sound</h3>
+        <p>Put the interview's WAV files in the same folder: <b>one mixed WAV</b> with both people, or <b>one WAV per mic</b>.
+           With two mics, put <b>Host</b> and <b>Guest</b> in their names (like <b>Way 2 - All Host.wav</b>) and the app picks
+           who is who by itself.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="panel">
+    <h2>Four interviews at a time</h2>
+    <p style="margin:0">The app keeps your <b>last four interviews</b>, in the four slots on the Interviews page. When you start a fifth,
+       the one you worked on longest ago is moved into <b>To delete</b>, with everything in it. Nothing is thrown away:
+       empty <b>To delete</b> yourself when you're sure you don't need those interviews any more.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Speakers</h2>
+    <p style="margin:0">The app starts with two speakers, <b>Host</b> and <b>Guest</b>. Press <span class="chip">+</span> next to Guest to add a
+       named person: they start from the settings of the last Host or Guest you used, and the app remembers any changes you make for them.</p>
+  </div>
+
+  <div class="foot"><span>RenaudWay Corp</span><span>Filler Cutter guide · 3 / 4</span></div>
+</section>
+
+<!-- ============ PAGE 4 ============ -->
+<section class="page">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:14px"><img src="icon.png" alt=""><span class="brand">RenaudWay · Filler Cutter</span></div>
+    <span class="pg">How to use it</span>
+  </div>
+
+  <div class="panel">
+    <h2>Cut an interview</h2>
+    <ol class="steps">
+      <li><div><h3>Start it</h3>
+        <p>On the Interviews page pick the folder under <b>XML &amp; WAV folder</b>, choose <span class="chip">Mixed mic</span> or
+           <span class="chip">Two mics</span>, check <b>Host</b> and <b>Guest</b>, and press <span class="chip orange">START</span>.
+           The black screen counts through seven steps, from <span class="lcd">1/7</span> to <span class="lcd">REVIEW READY</span>.
+           A long interview takes a while; one runs at a time.</p></div></li>
+      <li><div><h3>Check the review</h3>
+        <p>Press <span class="chip">Review</span> at the top, or click the interview. Each um or false start has a row:
+           press <span class="chip">▶ If Cut</span> to hear it as if cut, and <span class="chip">● Cut</span> to choose. The keys above
+           the list show just one kind (auto cuts, markers, false starts…), and the slider sets how much quiet a cut needs.
+           Press <span class="chip orange">SAVE CHOICES</span> when you're done.</p></div></li>
+      <li><div><h3>Switch angles (optional)</h3>
+        <p>On <span class="chip">Angle switching</span>, say what each camera angle shows and which mic is whose, then pick
+           how to cut and the pacing. Press <span class="chip white">PREVIEW SHOT LIST</span> to check, then
+           <span class="chip orange">USE IN EXPORT</span>, or <span class="chip orange">LEAVE OUT OF EXPORT</span> for none.</p></div></li>
+      <li><div><h3>Export</h3>
+        <p>Press <span class="chip">Export</span> at the top right. It makes the Final Cut file in the interview's folder
+           (<b>Movies → Filler Cutter Files → the interview</b>): the filler cut, the angles, or both together.
+           A Finder window opens with the new file highlighted; <span class="chip">Show in Finder</span> opens it again later.</p></div></li>
+      <li><div><h3>Bring it into Final Cut Pro</h3>
+        <p>In Final Cut Pro choose <b>File → Import → XML…</b> and pick the new file. It arrives as a new project next to your original,
+           which is never changed.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="two">
+    <div class="panel">
+      <h2>Moving around</h2>
+      <ul class="tips">
+        <li>Quit with <span class="lcd">⌘ Q</span> or by closing the window. If an interview is still being worked on, it asks first.</li>
+        <li>The keys at the top go between the three pages: <span class="chip">Home</span> (Interviews),
+            <span class="chip">Review</span> and <span class="chip">Angle switching</span>. <span class="chip">Export</span> is always on the right.</li>
+        <li><b>Light / Dark</b> at the top changes the look.</li>
+        <li>On the review page, <b>Volume</b> makes quiet interviews easier to hear. It doesn't change the export.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>Good to know</h2>
+      <ul class="tips">
+        <li>If the app stops part-way (the Mac slept or restarted), press <span class="chip">Try again</span> on that interview.</li>
+        <li>Each export gets a new number (v1, v2…), so earlier ones are kept.</li>
+        <li><b>File → Open Filler Cutter Files Folder</b> (<span class="lcd">⌘ O</span>) shows your interviews in Finder.</li>
+        <li>The log is in your <b>Library → Logs → Filler Cutter.log</b>, if something goes wrong.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot"><span>Built-in: Whisper large-v3 · wav2vec2 · FFmpeg · Python (licences inside the app)</span><span>Filler Cutter guide · 4 / 4</span></div>
+</section>
+
+</body>
+</html>

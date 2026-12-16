@@ -1,0 +1,16 @@
+[project]
+name = "fillercut"
+version = "0.1.0"
+description = "Cut filler words from Final Cut Pro timelines via FCPXML"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+transcribe = ["faster-whisper"]
+
+[project.scripts]
+fillercut = "fillercut.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

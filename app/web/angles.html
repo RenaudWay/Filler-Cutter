@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" class="{{THEME}}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="fc-token" content="{{TOKEN}}">
+<title>Filler Cutter · Angle switching</title>
+<link rel="stylesheet" href="/web/look.css">
+</head><body>
+<div class="fc" id="app">
+  <div id="topbar"></div>
+
+  <div class="panel aspanel" id="angles">
+    <div class="ph stack"><span class="pair"><span class="sel"><select id="a-pick" aria-label="Interview"></select></span><span class="lbl" id="a-cut"></span></span>
+      <span class="pair"><span class="sel"><select id="a-layout" aria-label="Layout"></select></span><button class="key small" id="a-savelayout">Save layout</button></span></div>
+
+    <div class="asub"><span class="lbl">Angles in this multicam</span><span class="hint">read from the XML · what each one shows</span></div>
+    <div class="angles" id="a-cards"></div>
+
+    <div class="asub"><span class="lbl">Mics</span><span class="hint">who is talking comes from each person's own mic</span></div>
+    <div class="mics">
+      <div><span class="lbl">Host mic</span><span class="sel"><select id="a-mic-Host" aria-label="Host mic"></select></span></div>
+      <div><span class="lbl">Guest mic</span><span class="sel"><select id="a-mic-Guest" aria-label="Guest mic"></select></span></div>
+    </div>
+
+    <div class="asub"><span class="lbl">How to cut</span></div>
+    <div class="krow">
+      <button class="key pick" data-mode="speaker"><span class="led"></span>Speaker only</button>
+      <button class="key pick" data-mode="variety"><span class="led"></span>Speaker + variety</button>
+      <button class="key pick" data-mode="cover_only"><span class="led"></span>Hide jump cuts only</button>
+    </div>
+
+    <div class="asub"><span class="lbl">Variety</span><span class="hint">angles that may cut in over the speaker</span></div>
+    <div class="krow">
+      <button class="key pick" data-cover="closeup"><span class="led"></span>Close-ups</button>
+      <button class="key pick" data-cover="wide"><span class="led"></span>Two-shot</button>
+      <button class="key pick" data-cover="listener"><span class="led"></span>Listener's angle</button>
+    </div>
+    <div class="krow">
+      <button class="key pick" data-opt="open_wide"><span class="led"></span>Open on the two-shot</button>
+      <button class="key pick" data-opt="both_wide"><span class="led"></span>Two-shot when both talk</button>
+      <button class="key pick" data-opt="ignore_short"><span class="led"></span>Ignore “yeah” and “mm-hmm”</button>
+    </div>
+
+    <div class="asub"><span class="lbl">Pacing</span></div>
+    <div class="pace" id="a-pace"></div>
+
+    <div class="afoot">
+      <span class="pair"><button class="big lightk" id="a-preview">PREVIEW SHOT LIST</button><button class="big orange" id="a-use">USE IN EXPORT</button><button class="big orange" id="a-off" title="Export makes the filler cut only">LEAVE OUT OF EXPORT</button></span>
+      <span class="muted" id="a-note"></span>
+    </div>
+  </div>
+  <div class="logbox" id="log" hidden></div>
+</div>
+<script src="/web/common.js"></script>
+<script src="/web/angles.js"></script>
+</body></html>

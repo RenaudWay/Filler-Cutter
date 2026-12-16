@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" class="{{THEME}}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="fc-token" content="{{TOKEN}}">
+<title>Filler Cutter</title>
+<link rel="stylesheet" href="/web/look.css">
+</head><body>
+<div class="fc" id="app">
+  <div id="topbar"></div>
+
+  <div class="display">
+    <div class="dgroup">
+      <div><div class="seg name" id="d-name">—</div><div class="dl">Interview</div></div>
+      <div><div class="seg" id="d-tl">--:--</div><div class="dl">Timeline</div></div>
+      <div><div class="seg" id="d-au">--:--</div><div class="dl">Audio</div></div>
+      <div><div class="seg" id="d-step">0/7</div><div class="dl">Step</div></div>
+    </div>
+    <div class="dline"><span class="text" id="d-msg">PICK AN INTERVIEW FOLDER</span><span class="ladder" id="d-lights"></span></div>
+  </div>
+  <div class="msg" id="warn" hidden><span id="warn-text"></span><span class="keys" id="warn-keys"></span></div>
+  <div class="logbox" id="log" hidden></div>
+
+  <div class="panel">
+    <div class="ph"><span>New interview</span><a class="lbl" id="reveal" title="Open the Filler Cutter Files folder in Finder">Found in your Filler Cutter Files folder</a></div>
+    <div class="hset">
+      <div><span class="lbl">XML &amp; WAV folder</span><span class="sel"><select id="folder" aria-label="XML and WAV folder"></select></span></div>
+      <div><span class="pair">
+        <button class="key pick" data-mic="mixed"><span class="led"></span>Mixed mic</button>
+        <button class="key pick" data-mic="two"><span class="led"></span>Two mics</button></span></div>
+      <div><span class="lbl">Host</span><span class="sel"><select id="host" aria-label="Host"></select></span></div>
+      <div><span class="lbl">Guest</span><span class="pair"><span class="sel"><select id="guest" aria-label="Guest"></select></span>
+        <button class="key" id="add" title="Add a new speaker (2 silent frames, likely ums on)">+</button></span></div>
+      <div><button class="big orange" id="start" disabled>START</button></div>
+    </div>
+    <div class="inline" id="newsp" hidden>
+      <div><span class="lbl">New speaker: name</span><span class="sel text"><input id="sp-name" maxlength="60" placeholder="e.g. Guest 4"></span></div>
+      <div><span class="lbl">Short note</span><span class="sel text" style="min-width:300px"><input id="sp-note" maxlength="120" placeholder="who they are"></span></div>
+      <div class="pair"><button class="key" id="sp-save">Save speaker</button><button class="key" id="sp-cancel">Cancel</button></div>
+      <div class="muted" id="sp-msg">Starts at 2 silent frames, likely ums on.</div>
+    </div>
+  </div>
+
+  <div class="ph slotsh"><span>Your interviews</span></div>
+  <div class="slots" id="slots"></div>
+
+</div>
+<script src="/web/common.js"></script>
+<script src="/web/hint.js"></script>
+<script src="/web/start.js"></script>
+</body></html>

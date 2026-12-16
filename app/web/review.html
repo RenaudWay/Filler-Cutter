@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" class="{{THEME}}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="fc-token" content="{{TOKEN}}">
+<meta name="fc-interview" content="{{NAME}}">
+<title>Filler Cutter · review</title>
+<link rel="stylesheet" href="/web/look.css">
+</head><body>
+<div class="fc" id="app">
+  <div id="topbar"></div>
+
+  <div class="display wide">
+    <div class="dgroup">
+      <div><div class="seg" id="n-cuts">–</div><div class="dl">Cuts</div></div>
+      <div><div class="seg" id="n-marks">–</div><div class="dl">Markers</div></div>
+      <div><div class="seg" id="n-fs">–</div><div class="dl">False starts</div></div>
+      <div><div class="seg" id="n-saved">–</div><div class="dl">Saved</div></div>
+      <div><div class="seg" id="n-len">–</div><div class="dl">New length</div></div>
+    </div>
+  </div>
+  <div class="msg" id="warn" hidden><span id="warn-text"></span><span class="keys" id="warn-keys"></span></div>
+
+  <div class="people" id="people"></div>
+  <div class="filters" id="filters"></div>
+  <div class="volrow" id="volrow"></div>
+
+  <table class="rows"><tbody id="rows"></tbody></table>
+  <div class="empty-note" id="empty" hidden>No fillers found in this interview.</div>
+
+  <div class="foot">
+    <span class="muted" id="foot-note"></span>
+    <button class="big orange" id="save">SAVE CHOICES</button>
+  </div>
+</div>
+<audio id="player" preload="none"></audio>
+<script src="/web/common.js"></script>
+<script src="/web/review.js"></script>
+</body></html>

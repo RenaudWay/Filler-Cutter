@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE fcpxml>
+
+<fcpxml version="1.11">
+    <resources>
+        <format id="r1" name="FFVideoFormat1080p25" frameDuration="100/2500s" width="1920" height="1080" colorSpace="1-1-1 (Rec. 709)"/>
+        <asset id="r3" name="CamA" start="0s" duration="60s" hasVideo="1" hasAudio="1" format="r1">
+            <media-rep kind="original-media" src="file:///Volumes/Media/CamA.mov"/>
+        </asset>
+        <asset id="r4" name="CamB" start="0s" duration="60s" hasVideo="1" hasAudio="1" format="r1">
+            <media-rep kind="original-media" src="file:///Volumes/Media/CamB.mov"/>
+        </asset>
+        <media id="r2" name="Interview MC">
+            <multicam format="r1" tcStart="0s">
+                <mc-angle name="CamA" angleID="aA">
+                    <asset-clip ref="r3" offset="0s" name="CamA" duration="60s"/>
+                </mc-angle>
+                <mc-angle name="CamB" angleID="aB">
+                    <asset-clip ref="r4" offset="0s" name="CamB" duration="60s"/>
+                </mc-angle>
+            </multicam>
+        </media>
+        <effect id="r5" name="Basic Title" uid=".../Titles.localized/Bumper:Opener.localized/Basic Title.localized/Basic Title.moti"/>
+    </resources>
+    <library>
+        <event name="Shoot">
+            <project name="Interview Edit">
+                <sequence format="r1" duration="30s" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k">
+                    <spine>
+                        <mc-clip ref="r2" offset="0s" name="Interview MC" start="0s" duration="10s">
+                            <mc-source angleID="aA" srcEnable="video"/>
+                            <mc-source angleID="aB" srcEnable="audio"/>
+                            <title ref="r5" lane="1" offset="2s" name="Lower Third" start="0s" duration="1s"/>
+                            <title ref="r5" lane="1" offset="7s" name="Second Title" start="0s" duration="1s"/>
+                        </mc-clip>
+                        <mc-clip ref="r2" offset="10s" name="Interview MC" start="10s" duration="10s">
+                            <mc-source angleID="aB" srcEnable="video"/>
+                            <mc-source angleID="aB" srcEnable="audio"/>
+                        </mc-clip>
+                        <mc-clip ref="r2" offset="20s" name="Interview MC" start="20s" duration="10s">
+                            <mc-source angleID="aA" srcEnable="video"/>
+                            <mc-source angleID="aB" srcEnable="audio"/>
+                        </mc-clip>
+                    </spine>
+                </sequence>
+            </project>
+        </event>
+    </library>
+</fcpxml>
