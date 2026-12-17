@@ -8,13 +8,19 @@ Cuts the "um"s and "er"s out of interviews edited in **Final Cut Pro**. You expo
 
 ## Download
 
-Get **Filler Cutter.zip** (1.7 GB) and **Filler Cutter guide.pdf** from the [Releases](../../releases) page.
+Get **Filler Cutter.zip** (version 1.1, 1.7 GB) and **Filler Cutter guide.pdf** from the [Releases](../../releases) page.
 
 1. Double-click **Filler Cutter.zip** to unzip it.
 2. Drag **Filler Cutter** into your **Applications** folder.
 3. Open it. The first time, macOS shows **"Filler Cutter" Not Opened**, because the app isn't from the App Store. Press **Done** (never Move to Bin), then go to **System Settings → Privacy & Security**, press **Open Anyway** and confirm. After that it opens normally.
 
 Everything it needs is inside the app (its own Python, the speech models and ffmpeg), so there's nothing else to install. The PDF guide explains each step.
+
+## What's new in 1.1 (17 December 2026)
+
+- **The Review page opens before any interview has been run.** It shows example rows (Host and Guest, 00:00:00:00, "(text appears here)") laid out exactly like a real review, with every key and setting in place, a short note on what each one does, and three steps to get started. The real ums replace the example rows once an interview has been run.
+- **The Review key on the Interviews page is always there**, instead of being dimmed until an interview is ready.
+- **Orange keys never look greyed out** (Start, Save choices, Use in export, Leave out of export), even while they can't be pressed yet.
 
 ## How it works
 

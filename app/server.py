@@ -496,6 +496,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_text(_page("start.html", TOKEN=self.app.token, THEME=self.app.look()), TYPES[".html"])
             if raw == "/angles":
                 return self.send_text(_page("angles.html", TOKEN=self.app.token, THEME=self.app.look()), TYPES[".html"])
+            if raw in ("/review", "/review/"):  # 1.1 (17 Dec): the blank Review page, before any interview
+                return self.send_text(_page("review.html", TOKEN=self.app.token, NAME="", THEME=self.app.look()), TYPES[".html"])
             if raw.startswith("/review/"):
                 name = unquote(raw[len("/review/"):])
                 self.app.interview(name)

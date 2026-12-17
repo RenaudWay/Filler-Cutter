@@ -75,8 +75,8 @@ cat > "$C/Info.plist" <<PL
   <key>CFBundleIdentifier</key><string>com.renaudway.fillercutter</string>
   <key>CFBundleIconFile</key><string>Filler Cutter</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.0 (16 Dec 2026)</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>1.1 (17 Dec 2026)</string>
+  <key>CFBundleVersion</key><string>2</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSArchitecturePriority</key><array><string>arm64</string></array>
   <key>NSHighResolutionCapable</key><true/>

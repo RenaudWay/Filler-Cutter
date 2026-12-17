@@ -394,3 +394,19 @@ def test_show_in_finder_stays_inside_the_interviews_folder(app):
     assert not app.opened
     code, _ = app.call("/api/reveal", {})          # no file: the folder, as before
     assert code == 200 and app.opened[-1] == ["open", str(app.root)]
+
+
+def test_blank_review_page_opens_with_no_interview(app):
+    # 1.1 (17 Dec): the Review page opens before any interview has been run
+    for path in ("/review", "/review/"):
+        with urllib.request.urlopen(app.base + path) as r:
+            page = r.read().decode()
+        assert r.status == 200 and 'name="fc-interview" content=""' in page and "SAVE CHOICES" in page
+
+
+def test_orange_keys_never_look_greyed():
+    css = (Path(SV.__file__).parent / "web" / "look.css").read_text()
+    assert ".big.orange:disabled, .big.orange.off { opacity: 1 }" in css
+    # nothing later in the file greys .big again after that rule
+    after = css.split(".big.orange:disabled, .big.orange.off { opacity: 1 }")[1]
+    assert ".big:disabled" not in after

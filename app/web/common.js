@@ -111,12 +111,12 @@ function exportKey(name, tell, ready) {
 // The page keys (16 Dec), the same on every page, next to the Claude toggle:
 // Interviews, Angle switching, Review, leaving out the page you're on. set(name, reviewReady) points
 // them at one interview; Review is dimmed when that interview has no review ready.
-function pageKeys(here, hideReview) {  // hideReview: hide the key (not dim it) until there's a review
+function pageKeys(here, hideReview) {  // hideReview: no longer used (1.1: Review always shows)
   const pages = [["interviews", "Home", "Back to your interviews"],
                  ["angles", "Angle switching", "Cut a multicam to whoever is speaking"],
                  ["review", "Review", "Review this interview's fillers"]];
   document.getElementById("claude").insertAdjacentHTML("afterend", pages.filter(p => p[0] !== here)
-    .map(([id, label, title]) => `<a class="key" id="go-${id}" href="${id === "angles" ? "/angles" : "/"}" title="${title}">${label}</a>`).join(""));
+    .map(([id, label, title]) => `<a class="key" id="go-${id}" href="${id === "angles" ? "/angles" : id === "review" ? "/review" : "/"}" title="${title}">${label}</a>`).join(""));
   const k = id => document.getElementById("go-" + id);
   if (k("review")) k("review").addEventListener("click", e => { if (k("review").classList.contains("off")) e.preventDefault(); });
   return {
@@ -125,11 +125,12 @@ function pageKeys(here, hideReview) {  // hideReview: hide the key (not dim it) 
       if (k("interviews")) k("interviews").href = "/" + q;
       if (k("angles")) k("angles").href = "/angles" + q;
       if (k("review")) {
+        // 1.1 (17 Dec): Review always opens; with no review ready it shows the blank page
         const ok = !!(name && reviewReady);
-        k("review").href = ok ? "/review/" + encodeURIComponent(name) : "#";
-        k("review").classList.toggle("off", !ok && !hideReview);
-        k("review").hidden = !ok && !!hideReview;
-        k("review").title = ok ? `Review “${name}”` : "No review ready for this interview yet";
+        k("review").href = ok ? "/review/" + encodeURIComponent(name) : "/review";
+        k("review").classList.remove("off");
+        k("review").hidden = false;
+        k("review").title = ok ? `Review “${name}”` : "The Review page (no review ready yet)";
       }
     }
   };

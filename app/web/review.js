@@ -8,6 +8,7 @@ const NAME = document.querySelector('meta[name="fc-interview"]').content;
 const player = $("player");
 let DATA = null, ROWS = [], GROUPS = [], ROLES = false, MAXLK = 0.8;
 let sl = [], lks = [], filter = "all", playing = null, dirty = false, made = null;
+let BLANK = false;  // 1.1 (17 Dec): no interview loaded: placeholder rows, nothing to play or save
 
 // ---- copied from the old page (unchanged) ----
 function bar(fr) {
@@ -48,6 +49,7 @@ const clipUrl = src => `/files/${encodeURIComponent(NAME)}/review/clips/${encode
 const cutsRow = r => r.fs ? status(r) === "fs" : willCut(r);
 
 function kindText(r, st) {
+  if (BLANK) return "";
   if (r.foreign) return st === "fs" ? "Not English · cut" : (r.cut ? "Not English · kept" : "Not English · no clean cut");
   if (r.fs) return st === "fs" ? "False start · cut" : "False start · labelled";
   let t = KIND[st];
@@ -108,7 +110,7 @@ function render() {
                  || (filter === "fsall" && fsRow && !r.foreign) || (filter === "foreign" && r.foreign);
     tr.classList.toggle("hidden", !show);
   });
-  if (!made) {
+  if (!made && !BLANK) {
     $("n-cuts").textContent = cuts;
     $("n-marks").textContent = marks;
     $("n-fs").textContent = fsCut;
@@ -117,7 +119,7 @@ function render() {
   }
   $("filters").querySelectorAll(".key").forEach(b => {
     b.classList.toggle("down", b.dataset.f === filter);
-    b.querySelector("b").textContent = c[b.dataset.f];
+    b.querySelector("b").textContent = BLANK ? 0 : c[b.dataset.f];
   });
   window.COUNTS = c;  // for the parity check
 }
@@ -151,21 +153,64 @@ function say(text, keys) {
 
 function changed() {
   if (made) say(null);  // the last Make's result no longer matches the screen
-  dirty = true; made = null;
+  made = null;
+  if (BLANK) { render(); return; }
+  dirty = true;
   $("foot-note").textContent = "Not saved yet";
   render();
 }
 
 async function load() {
+  if (!NAME) return blank();
   const d = await api("/api/review/" + encodeURIComponent(NAME));
-  if (d.error) { say(d._status === 404 ? "This interview's review isn't ready." : d.error, [["Back to interviews", () => { location.href = "/"; }]]); return; }
+  if (d.error && d._status === 404) return blank(`“${NAME}” has no review yet: go to Home, choose it and press START.`);
+  if (d.error) { say(d.error, [["Back to interviews", () => { location.href = "/"; }]]); return; }
+  setup(d);
+  dirty = false;
+  $("foot-note").textContent = d.slot && d.slot.status.startsWith("CUT") ? `Last made: ${d.made[d.made.length - 1] || ""}` : "";
+}
+
+// 1.1 (17 Dec): the Review page before any interview has been run, as in "blank mock-up v3":
+// the same rows as after a run, with 00:00:00:00 timecodes and "(text appears here)", plus how to start.
+async function blank(note) {
+  BLANK = true;
+  const st = await api("/api/state");
+  const g = key => ({key, label: key, saved: null, n: 2, likely: true});
+  const rows = [0, 1, 2, 3, 4, 5].map(i => ({n: i + 1, tc: "00:00:00:00", word: "(text appears here)",
+    context: "(text appears here)", check: false, found: false, cut: null, forced: "-", orig: "-", force: null,
+    who: i % 2 ? "Guest" : "Host", who_unsure: false}));
+  setup({title: "Review", rows, groups: [g("Host"), g("Guest")], timeline_s: 0, max_likely: 0.8,
+         theme: st.theme || "light", claude_on: st.claude_on !== false});
+  document.title = "Filler Cutter · review";
+  ["n-cuts", "n-marks", "n-fs"].forEach(id => { $(id).textContent = "–"; });
+  ["n-saved", "n-len"].forEach(id => { $(id).textContent = "--:--"; });
+  document.querySelector(".display.wide").insertAdjacentHTML("beforeend",
+    `<div class="dline" style="justify-content:center"><span class="seg" style="font-size:15px">NO INTERVIEW LOADED</span></div>`);
+  document.querySelectorAll(".person").forEach(p => p.insertAdjacentHTML("beforeend",
+    `<div class="hint">Frames of quiet needed before and after an um before it is cut. Higher = fewer, safer cuts. “Cut likely ums” also cuts short sounds with no word.</div>`));
+  $("filters").classList.add("off");
+  $("filters").insertAdjacentHTML("afterend", `<div class="hint">The keys sort the list: Auto cut (clean, cut for you) · Likely um · Marker (left in, marked in Final Cut) · Listen (check by ear) · False starts · Not English.</div>`);
+  $("export").classList.add("off"); $("export").disabled = true;
+  document.querySelector("table.rows").classList.add("blank");
+  $("empty").outerHTML = `<div class="startcard"><h3>Nothing to review yet</h3><ol>
+    <li>Put the interview's Final Cut XML and its WAV files in a folder inside <b>Movies › Filler Cutter Files</b>.</li>
+    <li>Go to <b>Home</b>, choose that interview and press <b>START</b>.</li>
+    <li>When it's done, the ums appear here. Press <b>Cut</b> to cut one or leave it up to keep it, play <b>Original</b> / <b>If Cut</b> to hear the difference, then <b>Save choices</b> and <b>Export</b>.</li></ol>
+    <div class="keys"><a class="key" href="/">Go to Interviews</a><button class="key" id="open-files">Open Filler Cutter Files</button></div></div>`;
+  $("open-files").addEventListener("click", e => { tap(e.currentTarget); api("/api/reveal", {}); });
+  $("foot-note").textContent = "Placeholder rows: replaced once an interview is uploaded";
+  dirty = false;
+  if (note) say(note);
+}
+
+function setup(d) {
   DATA = d; ROWS = d.rows; GROUPS = d.groups; MAXLK = d.max_likely || 0.8;
   ROLES = GROUPS.some(g => g.key);
   document.title = "Filler Cutter · " + d.title;
   themeSwitch(d.theme);
   claudeToggle(d.claude_on, w => say(w && w.text, w && w.keys));
   const row1 = document.querySelector(".row1");
-  pageKeys("review").set(NAME, true);
+  pageKeys("review").set(NAME, !BLANK);
   row1.insertAdjacentHTML("beforeend", `<span class="spacer"></span>`);
   $("volrow").innerHTML = `<div class="vol" title="Clip volume: the middle is the normal level. Boost goes up to +12 dB for a quiet source, with a limiter that keeps peaks below full scale."><div class="lbl">Volume</div><div class="vline"><span class="num" id="vol-db"></span><span class="vtrack"><input class="fader" id="vol" type="range" min="0" max="100" step="1" aria-label="Clip volume"><span class="vtick" style="--p:.75">+6</span><span class="vtick" style="--p:1">+12</span></span></div></div>`;
 
@@ -185,16 +230,16 @@ async function load() {
   $("rows").innerHTML = ROWS.map(rowHtml).join("");
   $("empty").hidden = ROWS.length > 0;
   render();
-  dirty = false;
-  $("foot-note").textContent = d.slot && d.slot.status.startsWith("CUT") ? `Last made: ${d.made[d.made.length - 1] || ""}` : "";
 }
 
 $("filters").addEventListener("click", e => {
+  if (BLANK) return;
   const b = e.target.closest(".key"); if (!b) return;
   filter = b.dataset.f; render();
 });
 
 $("rows").addEventListener("click", e => {
+  if (BLANK) { if (e.target.closest(".key, .who")) say("These are placeholder rows: run an interview from Home and its ums appear here."); return; }
   const fb = e.target.closest(".key.cut");
   if (fb) {
     const r = ROWS[+fb.closest("tr").dataset.i], auto = !r.fs && isAuto(base(r));
@@ -262,6 +307,7 @@ async function press(btn, fn) {
 }
 
 $("save").addEventListener("click", () => press($("save"), async () => {
+  if (BLANK) return say("Nothing to save yet: run an interview from Home first.");
   const r = await api("/api/save/" + encodeURIComponent(NAME), choices());
   if (r.error) return say(r.error);
   dirty = false;

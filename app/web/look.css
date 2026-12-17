@@ -305,3 +305,22 @@ html.dark .volrow input.fader::-moz-range-thumb { background: var(--keylight) }
 .big:disabled { opacity: .55; cursor: default }
 .row1 .key.off { opacity: .45; cursor: default }
 .row1 .key[hidden] { display: none }
+
+/* 1.1 (17 Dec): an orange key never looks greyed out, on any page, even while it can't be pressed */
+.big.orange:disabled, .big.orange.off { opacity: 1 }
+
+/* 1.1 (17 Dec): the blank Review page, before any interview has been run */
+.hint { font-size: 11.5px; color: #7a6d66; margin-top: 8px; line-height: 1.4 }
+.filters + .hint { margin-top: 6px }
+.startcard { margin: 18px 0 6px; padding: 22px 26px; border-radius: 12px; background: rgba(255,255,255,.6) }
+.startcard h3 { margin: 0 0 10px; font-size: 16px; color: #2E2723 }
+.startcard ol { margin: 0 0 14px 18px; padding: 0; font-size: 13px; line-height: 1.7; color: #3d3532 }
+.startcard .keys { display: flex; gap: 10px }
+.filters.off .key { opacity: .45; cursor: default }
+table.rows.blank { table-layout: fixed }
+table.rows.blank td:nth-child(1) { width: 10.7% } table.rows.blank td:nth-child(2) { width: 7.4% }
+table.rows.blank td:nth-child(3) { width: 22.6% } table.rows.blank td:nth-child(4) { width: 10.5% }
+table.rows.blank td:nth-child(5) { width: 12.3% } table.rows.blank td:nth-child(6) { width: 36.5% }
+html.dark .hint { color: var(--label) }
+html.dark .startcard { background: var(--panel) }
+html.dark .startcard h3, html.dark .startcard ol { color: var(--ink) }
