@@ -318,5 +318,10 @@ $("save").addEventListener("click", () => press($("save"), async () => {
 }));
 
 
+// 1.2: the page keys ask before leaving with unsaved choices
+window.pageLeave = () => {
+  if (dirty && !confirm("Leave without saving your choices?")) return false;
+  dirty = false; return true;
+};
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 load();

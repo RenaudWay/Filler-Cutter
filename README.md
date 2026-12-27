@@ -8,13 +8,22 @@ Cuts the "um"s and "er"s out of interviews edited in **Final Cut Pro**. You expo
 
 ## Download
 
-Get **Filler Cutter.zip** (version 1.1, 1.7 GB) and **Filler Cutter guide.pdf** from the [Releases](../../releases) page.
+Get **Filler Cutter.zip** (version 1.2) and **Filler Cutter guide.pdf** from the [Releases](../../releases) page.
 
 1. Double-click **Filler Cutter.zip** to unzip it.
 2. Drag **Filler Cutter** into your **Applications** folder.
 3. Open it. The first time, macOS shows **"Filler Cutter" Not Opened**, because the app isn't from the App Store. Press **Done** (never Move to Bin), then go to **System Settings → Privacy & Security**, press **Open Anyway** and confirm. After that it opens normally.
 
 Everything it needs is inside the app (its own Python, the speech models and ffmpeg), so there's nothing else to install. The PDF guide explains each step.
+
+## What's new in 1.2 (27 December 2026)
+
+- **A new Long pauses page.** Every pause of a second or more between words is listed, with its time, who spoke before and after, and the words around it. Long pauses are shortened to a gap you choose, so the speaker still sounds natural.
+- **Two presets and two faders.** *Natural* shortens pauses over 2 seconds to 1 second; *Tighter* shortens pauses over 1.2 seconds to half a second. Or set your own: "Long pause means over" (1 to 8 seconds) and "Keep a gap of" (0 frames up to 5 seconds), shown in frames and seconds.
+- **Keep any pause whole.** Each pause has its own **Trim** key, plus **Trim all** and **Keep all whole**. **Before** and **After** play the pause as it is and as it will be, straight from the faders. Pauses where the speaker changes can be left off the list.
+- **Export cuts the ums and the long pauses together**, in one new XML. Pauses with breaths or sound in them keep that sound; only silence is taken out, never closer than a few hundredths of a second to a word.
+- **The pauses are found while the interview runs**, so the page is ready with the review. A **Find again** key looks again, keeping your choices.
+- **The page keys now read Home, Review, Long pauses, Angle switching** on every page, and a page with unsaved choices asks before you leave it.
 
 ## What's new in 1.1 (17 December 2026)
 
@@ -28,7 +37,8 @@ Everything it needs is inside the app (its own Python, the speech models and ffm
 2. In **Movies → Filler Cutter Files**, make a folder for the interview and put the XML in it, with the sound (one mixed WAV, or one WAV per mic with **Host** and **Guest** in the names).
 3. In Filler Cutter, choose the folder, pick **Mixed mic** or **Two mics**, and press **Start**. It writes down every word and its exact timing.
 4. **Review:** every filler is a row. Press **If Cut** to hear how it will sound, and switch **Cut** on for what goes.
-5. **Export:** Filler Cutter makes a new XML next to the old one and shows it in Finder. In Final Cut: **File → Import → XML…**
+5. **Long pauses:** choose Natural or Tighter (or set the faders), listen with **Before** and **After**, and keep any pause whole.
+6. **Export:** Filler Cutter makes a new XML next to the old one and shows it in Finder. In Final Cut: **File → Import → XML…**
 
 ![The Review page](guide/screen-review.png)
 
@@ -38,6 +48,7 @@ Everything it needs is inside the app (its own Python, the speech models and ffm
 - Marks false starts ("for, since I was…") and stretches that aren't in English
 - An **If Cut** button on every row to hear each cut before it's made, with a volume boost for quiet speakers
 - Silent frames and "cut likely ums" set per speaker, and remembered for next time
+- Long pauses shortened to a gap you choose, with each pause in a list you can keep whole
 - Angle switching for multicam: cuts to whoever is talking, with close-ups, two-shots and cutaways
 - Keeps up to four interviews at a time, in its own window, with light and dark looks
 

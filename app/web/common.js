@@ -100,8 +100,9 @@ function exportKey(name, tell, ready) {
       const r = await api("/api/export/" + encodeURIComponent(n), {});
       if (r.error) return tell("⚠ " + r.error);
       const file = r.file.split("/").pop();
-      const extra = r.what === "filler" ? ` ${r.cuts} cuts, ${r.markers} markers.`
-        : r.what === "both" ? ` ${r.cuts} cuts, ${r.markers} markers; ${r.summary}.` : ` ${r.summary}.`;
+      const pz = r.pauses ? `, ${r.pauses} long pause${r.pauses === 1 ? "" : "s"} trimmed` : "";  // 1.2
+      const extra = r.what === "filler" ? ` ${r.cuts} cuts, ${r.markers} markers${pz}.`
+        : r.what === "both" ? ` ${r.cuts} cuts, ${r.markers} markers${pz}; ${r.summary}.` : ` ${r.summary}.`;
       tell(`Exported “${file}” to Filler Cutter Files › ${n}.${extra} A Finder window shows it. In Final Cut: File › Import › XML…`);
       api("/api/reveal", {name: n, file});  // 16 Dec (Wayne): a Finder window pops open at the new file
     } finally { b.classList.remove("down"); b.disabled = false; }
@@ -109,29 +110,42 @@ function exportKey(name, tell, ready) {
 }
 
 // The page keys (16 Dec), the same on every page, next to the Claude toggle:
-// Interviews, Angle switching, Review, leaving out the page you're on. set(name, reviewReady) points
-// them at one interview; Review is dimmed when that interview has no review ready.
+// Home, Review, Long pauses, Angle switching (1.2, 27 Dec: Wayne's order from 12 Dec),
+// leaving out the page you're on. set(name, reviewReady) points them at one interview;
+// Review and Long pauses open their blank page when that interview has no review ready.
 function pageKeys(here, hideReview) {  // hideReview: no longer used (1.1: Review always shows)
-  const pages = [["interviews", "Home", "Back to your interviews"],
-                 ["angles", "Angle switching", "Cut a multicam to whoever is speaking"],
-                 ["review", "Review", "Review this interview's fillers"]];
+  const pages = [["interviews", "Home", "Back to your interviews", "/"],
+                 ["review", "Review", "Review this interview's fillers", "/review"],
+                 ["pauses", "Long pauses", "Trim this interview's long pauses", "/pauses"],
+                 ["angles", "Angle switching", "Cut a multicam to whoever is speaking", "/angles"]];
   document.getElementById("claude").insertAdjacentHTML("afterend", pages.filter(p => p[0] !== here)
-    .map(([id, label, title]) => `<a class="key" id="go-${id}" href="${id === "angles" ? "/angles" : id === "review" ? "/review" : "/"}" title="${title}">${label}</a>`).join(""));
+    .map(([id, label, title, href]) => `<a class="key" id="go-${id}" href="${href}" title="${title}">${label}</a>`).join(""));
   const k = id => document.getElementById("go-" + id);
-  if (k("review")) k("review").addEventListener("click", e => { if (k("review").classList.contains("off")) e.preventDefault(); });
+  ["review", "pauses"].forEach(id => {
+    if (k(id)) k(id).addEventListener("click", e => {
+      if (k(id).classList.contains("off")) return e.preventDefault();
+      // 1.2: a page with unsaved changes asks before you leave it
+      if (window.pageLeave && !window.pageLeave()) e.preventDefault();
+    });
+  });
+  ["interviews", "angles"].forEach(id => {
+    if (k(id)) k(id).addEventListener("click", e => { if (window.pageLeave && !window.pageLeave()) e.preventDefault(); });
+  });
   return {
     set(name, reviewReady) {
       const q = name ? "?name=" + encodeURIComponent(name) : "";
       if (k("interviews")) k("interviews").href = "/" + q;
       if (k("angles")) k("angles").href = "/angles" + q;
-      if (k("review")) {
-        // 1.1 (17 Dec): Review always opens; with no review ready it shows the blank page
-        const ok = !!(name && reviewReady);
-        k("review").href = ok ? "/review/" + encodeURIComponent(name) : "/review";
-        k("review").classList.remove("off");
-        k("review").hidden = false;
-        k("review").title = ok ? `Review “${name}”` : "The Review page (no review ready yet)";
-      }
+      // 1.1 (17 Dec): Review always opens; with no review ready it shows the blank page (1.2: Long pauses too)
+      const ok = !!(name && reviewReady);
+      [["review", "Review", "The Review page (no review ready yet)"],
+       ["pauses", "Long pauses", "The Long pauses page (no review ready yet)"]].forEach(([id, what, none]) => {
+        if (!k(id)) return;
+        k(id).href = ok ? `/${id}/` + encodeURIComponent(name) : `/${id}`;
+        k(id).classList.remove("off");
+        k(id).hidden = false;
+        k(id).title = ok ? `${what}: “${name}”` : none;
+      });
     }
   };
 }

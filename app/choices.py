@@ -15,6 +15,9 @@ SUMMARY = re.compile(r"(\d+) cuts, removed ([\d.]+)s \((\d+) frames\), (\d+) mar
                      r"(\d+) labelled false starts -> (.*)")
 
 
+PAUSES = re.compile(r"^(\d+) long pauses? trimmed", re.M)  # 1.2: printed by cut --pauses
+
+
 class ChoiceError(Exception):
     pass
 
@@ -95,17 +98,19 @@ def _set_aside_failed(out: Path):
     out.rename(dest)
 
 
-def make_fcp(interview, project, host_as, guest_as, tool=run_tool) -> dict:
+def make_fcp(interview, project, host_as, guest_as, tool=run_tool, extra=()) -> dict:
+    """extra: more cut arguments (1.2: ["--pauses", report/pauses.json] for the long pauses)."""
     interview, project = Path(interview), Path(project)
     v, out = _reserve(interview)
     name = out.stem
     who = ["--speaker", host_as] if guest_as is None else ["--host-as", host_as, "--guest-as", guest_as]
     try:
         text = _run(tool, ["cut", project, interview / "report" / "fillers.json", "-o", out,
-                           "--name", name, *who], interview / "report" / "make.log")
-        m = None
+                           "--name", name, *who, *extra], interview / "report" / "make.log")
+        m, pz = None, None
         for line in text.splitlines():
             m = SUMMARY.search(line) or m
+            pz = PAUSES.search(line) or pz
         if not m or not out.exists() or out.stat().st_size == 0:
             raise ChoiceError("The cut didn't say what it did, so the file can't be trusted.")
     except BaseException:
@@ -117,4 +122,4 @@ def make_fcp(interview, project, host_as, guest_as, tool=run_tool) -> dict:
     new_len = storyline_s(X.load(out))
     return {"file": str(out), "name": name, "version": v, "cuts": int(m.group(1)),
             "saved_s": float(m.group(2)), "markers": int(m.group(4)), "labels": int(m.group(5)),
-            "new_length_s": new_len, "valid": ok, "message": msg}
+            "new_length_s": new_len, "valid": ok, "message": msg, "pauses": int(pz.group(1)) if pz else 0}

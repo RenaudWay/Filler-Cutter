@@ -410,3 +410,69 @@ def test_orange_keys_never_look_greyed():
     # nothing later in the file greys .big again after that rule
     after = css.split(".big.orange:disabled, .big.orange.off { opacity: 1 }")[1]
     assert ".big:disabled" not in after
+
+
+# ---- 1.2 (27 Dec 2026): Long pauses ----
+
+def test_long_pauses_pages(app):
+    with urllib.request.urlopen(app.base + "/pauses/" + quote("Test ")) as r:
+        html = r.read().decode()
+    assert 'name="fc-token"' in html and 'name="fc-interview" content="Test "' in html
+    with urllib.request.urlopen(app.base + "/pauses") as r:  # before any interview, like Review
+        assert 'name="fc-interview" content=""' in r.read().decode()
+    with pytest.raises(urllib.error.HTTPError) as e:
+        urllib.request.urlopen(app.base + "/pauses/Nope")
+    assert e.value.code == 404
+
+
+def test_long_pauses_api_needs_the_token(app):
+    code, x = app.call("/api/pauses/" + quote("Test "))
+    assert code == 200 and x["found"] is False and x["words"] is False
+    assert app.call("/api/pauses/" + quote("Test ") + "/find", {}, token=None)[0] == 403
+    assert app.call("/api/pauses/" + quote("Test "), {"settings": {}}, token=None)[0] == 403
+    code, r = app.call("/api/pauses/" + quote("Test ") + "/find", {})
+    assert code == 400 and "transcript" in r["error"]  # a plain sentence, not a crash
+
+
+def _ready(app):
+    d = app.root / "Test "
+    (d / "report").mkdir(exist_ok=True)
+    (d / "report" / "fillers.json").write_text(json.dumps({"fillers": []}))
+    app.srv.app.store.start("Test ", "Sam")
+    app.srv.app.store.update("Test ", status="REVIEW", host_as="Sam", guest_as=None,
+                             project=str(d / "Test .fcpxml"))
+    return d
+
+
+def test_export_trims_the_chosen_pauses(app):
+    d = _ready(app)
+    doc = {"version": 1, "settings": {"preset": "natural", "over": 2.0, "keep_frames": 25, "fps": 25.0, "between": True},
+           "choices": {}, "skipped": [],
+           "candidates": [{"id": "p3000", "n": 1, "start": 3.0, "end": 6.0, "len": 3.0, "silent": [3.1, 5.9],
+                           "who_before": None, "who_after": None, "between": False, "before": "a", "after": "b"}]}
+    (d / "report" / "pauses.json").write_text(json.dumps(doc))
+    code, m = app.call("/api/export/" + quote("Test "), {})
+    assert code == 200, m
+    cut = next(c for c in app.tool.calls if c[0] == "cut")
+    assert cut[-2:] == ["--pauses", str(d / "report" / "pauses.json")]
+    # kept whole: Export makes the filler cut alone, as in 1.1
+    doc["choices"] = {"p3000": "keep"}
+    (d / "report" / "pauses.json").write_text(json.dumps(doc))
+    app.tool.calls.clear()
+    assert app.call("/api/export/" + quote("Test "), {})[0] == 200
+    assert "--pauses" not in next(c for c in app.tool.calls if c[0] == "cut")
+
+
+def test_export_without_pauses_is_unchanged(app):
+    _ready(app)
+    assert app.call("/api/export/" + quote("Test "), {})[0] == 200
+    assert "--pauses" not in next(c for c in app.tool.calls if c[0] == "cut")
+
+
+def test_every_page_has_the_long_pauses_key():
+    common = (SV.WEB / "common.js").read_text()
+    assert '["pauses", "Long pauses"' in common
+    for page in ("start.html", "review.html", "angles.html", "pauses.html"):
+        assert '<script src="/web/common.js"></script>' in (SV.WEB / page).read_text()
+    pz = (SV.WEB / "pauses.js").read_text()
+    assert 'pageKeys("pauses")' in pz and "exportKey(" in pz

@@ -471,6 +471,15 @@ def cmd_cut(a):
         print("note: false starts need the timeline audio; none cut", file=sys.stderr)
 
     cuts = cut_ranges(to_cut, info["frame"], a.pre, a.post, a.merge_gap, info["duration"])
+    n_pauses = 0
+    if a.pauses:  # 1.2 (27 Dec): also trim the long pauses chosen on the Long pauses page
+        from fillercut.pausecut import core as PZ
+        try:
+            doc = PZ.load_doc(a.pauses)
+        except (PZ.PauseError, ValueError) as e:
+            _fail(e)
+        n_pauses = len(PZ.pause_ranges(doc, info["frame"], info["duration"]))
+        cuts = PZ.add_pause_cuts(cuts, a.pauses, info["frame"], info["duration"], a.merge_gap)
     if labels and cuts:
         # a phrase that a bigger cut already removes (Danish inside a retake) needs no label
         def covered(lo, hi):
@@ -496,6 +505,8 @@ def cmd_cut(a):
     print(f"{len(cuts)} cuts, removed {float(saved):.2f}s "
           f"({int(saved / info['frame'])} frames), {len(marks)} markers, "
           f"{len(labels)} labelled false starts -> {a.output}")
+    if a.pauses:
+        print(f"{n_pauses} long pause{'' if n_pauses == 1 else 's'} trimmed")
 
 
 def cmd_review(a):
@@ -675,6 +686,7 @@ def main(argv=None):
                    help="also cut short isolated sounds with no word (likely ums Whisper "
                    "missed), when they have the clear breaks too (default: speaker's "
                    "setting, else on)")
+    c.add_argument("--pauses", help="report/pauses.json: also trim the long pauses chosen in it (1.2)")
     c.add_argument("--validate", action=argparse.BooleanOptionalAction, default=True,
                    help="check the output against Final Cut Pro's FCPXML DTD")
     c.set_defaults(func=cmd_cut)

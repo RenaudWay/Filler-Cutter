@@ -86,3 +86,26 @@ def test_detect_records_prev_and_next(tmp_path):
               "-o", str(tmp_path / "f.json"), "--csv", str(tmp_path / "f.csv")])
     um = [f for f in json.loads((tmp_path / "f.json").read_text())["fillers"] if f["text"] == "um,"][0]
     assert (um["prev_end"], um["next_start"]) == (1.2, 4.7)
+
+
+def test_cut_also_trims_long_pauses(tmp_path, capsys):
+    # 1.2 (27 Dec): --pauses adds the long pauses kept in pauses.json to the cut
+    proj = tmp_path / "proj.fcpxml"
+    shutil.copy(FIX, proj)
+    w = words_file(tmp_path)
+    cli.main(["detect", str(w), "--fcpxml", str(proj),
+              "-o", str(tmp_path / "f.json"), "--csv", str(tmp_path / "f.csv")])
+    pz = tmp_path / "pauses.json"
+    pz.write_text(json.dumps({"version": 1, "choices": {}, "skipped": [],
+        "settings": {"preset": "natural", "over": 2.0, "keep_frames": 25, "fps": 25.0, "between": True},
+        "candidates": [{"id": "p5300", "start": 5.3, "end": 12.0, "len": 6.7, "silent": [5.3, 12.0],
+                        "between": False, "before": "like", "after": "uh"}]}))
+    base = ["cut", str(proj), str(tmp_path / "f.json"), "--pre", "0", "--post", "0",
+            "--no-refine", "--min-clear", "0"]
+    cli.main(base + ["-o", str(tmp_path / "plain.fcpxml")])
+    plain = X.sequence_info(X.load(tmp_path / "plain.fcpxml"))["duration"]
+    capsys.readouterr()
+    cli.main(base + ["-o", str(tmp_path / "out.fcpxml"), "--pauses", str(pz)])
+    assert "1 long pause trimmed" in capsys.readouterr().out
+    # the 6.7 s pause becomes about 1 s: cut 5.8 -> 11.5 s, frame-aligned inward (frames 145 to 287)
+    assert plain - X.sequence_info(X.load(tmp_path / "out.fcpxml"))["duration"] == F(142, 25)
