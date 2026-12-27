@@ -446,7 +446,7 @@ def _ready(app):
 
 def test_export_trims_the_chosen_pauses(app):
     d = _ready(app)
-    doc = {"version": 1, "settings": {"preset": "natural", "over": 2.0, "keep_frames": 25, "fps": 25.0, "between": True},
+    doc = {"version": 1, "settings": {"preset": "natural", "over": 2.0, "keep_frames": 25, "fps": 25.0, "between": True, "on": True},
            "choices": {}, "skipped": [],
            "candidates": [{"id": "p3000", "n": 1, "start": 3.0, "end": 6.0, "len": 3.0, "silent": [3.1, 5.9],
                            "who_before": None, "who_after": None, "between": False, "before": "a", "after": "b"}]}
@@ -455,6 +455,13 @@ def test_export_trims_the_chosen_pauses(app):
     assert code == 200, m
     cut = next(c for c in app.tool.calls if c[0] == "cut")
     assert cut[-2:] == ["--pauses", str(d / "report" / "pauses.json")]
+    # Trim long pauses switched off, or never touched: Export leaves the pauses alone
+    for off in ({"on": False}, {}):
+        (d / "report" / "pauses.json").write_text(json.dumps(
+            {**doc, "settings": {k: v for k, v in doc["settings"].items() if k != "on"} | off}))
+        app.tool.calls.clear()
+        assert app.call("/api/export/" + quote("Test "), {})[0] == 200
+        assert "--pauses" not in next(c for c in app.tool.calls if c[0] == "cut")
     # kept whole: Export makes the filler cut alone, as in 1.1
     doc["choices"] = {"p3000": "keep"}
     (d / "report" / "pauses.json").write_text(json.dumps(doc))

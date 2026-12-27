@@ -24,9 +24,14 @@
   <div class="panel pz" id="controls">
     <div class="ph"><span>Long pauses</span><a class="lbl" id="refind" title="Look for pauses again (keeps your choices)">Find again</a></div>
     <div class="pz-presets">
+      <span class="lbl">Trimming</span>
+      <button class="key pick" id="on"><span class="led"></span>Trim long pauses</button>
+      <span class="muted" id="on-note"></span>
+    </div>
+    <div class="pz-presets">
       <span class="lbl">Preset</span>
-      <button class="key pick" data-preset="natural"><span class="led"></span>Natural</button>
-      <button class="key pick" data-preset="tighter"><span class="led"></span>Tighter</button>
+      <button class="key pick" data-preset="natural"><span class="led"></span>Natural · 2 s</button>
+      <button class="key pick" data-preset="tighter"><span class="led"></span>Tighter · 1.2 s</button>
       <button class="key pick" data-preset="custom"><span class="led"></span>Custom</button>
       <span class="muted" id="preset-note">Natural: pauses over 2 s become 1 s. Tighter: over 1.2 s become 0.5 s.</span>
     </div>

@@ -43,6 +43,7 @@ DEFAULTS = {
     "keep_frames": 25,    # frames kept of each listed pause (1 s at 25 fps)
     "fps": 25.0,
     "between": True,      # list pauses where the speaker changes
+    "on": False,          # the app's "Trim long pauses" switch: Export trims only when it is on
     "max_sound": 0.35,    # share of a gap that may be sound
 }
 
@@ -65,7 +66,7 @@ def frames(seconds: float, fps: float) -> int:
 def settings_from(base: dict | None = None, *, preset: str | None = None,
                   over: float | None = None, keep_frames: int | None = None,
                   keep_seconds: float | None = None, fps: float | None = None,
-                  between: bool | None = None) -> dict:
+                  between: bool | None = None, on: bool | None = None) -> dict:
     """Merge settings. A preset sets over and keep; any explicit value after it
     switches the preset to "custom"."""
     s = dict(DEFAULTS)
@@ -90,6 +91,8 @@ def settings_from(base: dict | None = None, *, preset: str | None = None,
         s["keep_frames"] = int(keep_frames); custom = True
     if between is not None:
         s["between"] = bool(between)
+    if on is not None:
+        s["on"] = bool(on)
     if custom:
         s["preset"] = _preset_name(s)
     lo, hi = OVER_RANGE

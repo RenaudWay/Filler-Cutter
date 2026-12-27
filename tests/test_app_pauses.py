@@ -53,11 +53,19 @@ def test_find_lists_pauses_and_makes_clips(tmp_path):
     d = interview(tmp_path)
     x = PZ.find(d)
     assert x["found"] and len(x["candidates"]) == 2
-    assert x["summary"]["listed"] == 2 and x["summary"]["trimmed"] == 2
+    # Trim long pauses starts off: listed, but nothing trimmed until it's switched on
+    assert x["settings"]["on"] is False
+    assert x["summary"]["listed"] == 2 and x["summary"]["trimmed"] == 0 and x["summary"]["saves"] == 0
     for c in x["candidates"]:
         assert (d / "review" / "clips" / c["clip"]).is_file()
         assert c["clip"].startswith("pause p")
+    assert PZ.cut_args(d) == []
+    r = PZ.save(d, {"settings": {"preset": "natural", "on": True}, "choices": {}})
+    assert r["settings"]["on"] is True and r["summary"]["trimmed"] == 2
     assert PZ.cut_args(d) == ["--pauses", str(d / "report" / "pauses.json")]
+    assert PZ.find(d)["settings"]["on"] is True     # finding again keeps the switch
+    PZ.save(d, {"settings": {"on": False}})
+    assert PZ.cut_args(d) == []
 
 
 def test_two_mics_use_both_files(tmp_path):
@@ -81,7 +89,7 @@ def test_save_settings_and_keep_whole(tmp_path):
     assert r["settings"]["over"] == 3.5 and r["settings"]["keep_frames"] == 12
     assert r["settings"]["preset"] == "custom"
     assert r["choices"] == {first: "keep"}   # kept even while not listed; unknown ids dropped
-    r = PZ.save(d, {"settings": {"preset": "natural"}, "choices": {first: "keep"}})
+    r = PZ.save(d, {"settings": {"preset": "natural", "on": True}, "choices": {first: "keep"}})
     assert r["settings"]["over"] == 2.0 and r["choices"] == {first: "keep"}
     assert r["summary"] == {"listed": 2, "trimmed": 1, "kept": 1, "saves": r["summary"]["saves"]}
     PZ.save(d, {"settings": {"preset": "natural"}, "choices": {x["candidates"][1]["id"]: "keep", first: "keep"}})

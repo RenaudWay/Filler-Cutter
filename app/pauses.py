@@ -113,7 +113,8 @@ def data(d: Path) -> dict:
 
 def summary(doc: dict) -> dict:
     rows = P.listed(doc)
-    trim = [r for r in rows if r["choice"] != "keep"]
+    on = (doc.get("settings") or {}).get("on") is True  # the Trim long pauses switch, off until it's turned on
+    trim = [r for r in rows if on and r["choice"] != "keep"]
     return {"listed": len(rows), "trimmed": len(trim), "kept": len(rows) - len(trim),
             "saves": round(sum(r["len"] - r["result"] for r in trim), 2)}
 
@@ -138,7 +139,7 @@ def find(d: Path, audio=None) -> dict:
 
 
 def save(d: Path, body: dict) -> dict:
-    """body: {"settings": {preset, over, keep_frames, between}, "choices": {id: "keep"}}"""
+    """body: {"settings": {preset, over, keep_frames, between, on}, "choices": {id: "keep"}}"""
     d = Path(d)
     p = pauses_path(d)
     if not p.exists():
@@ -155,9 +156,9 @@ def save(d: Path, body: dict) -> dict:
         s = P.settings_from(base, preset=preset if preset in P.PRESETS else None)
         if preset not in P.PRESETS:
             s = P.settings_from(s, over=_num(s_in, "over", float), keep_frames=_num(s_in, "keep_frames", int),
-                                between=_bool(s_in, "between"))
+                                between=_bool(s_in, "between"), on=_bool(s_in, "on"))
         else:
-            s = P.settings_from(s, between=_bool(s_in, "between"))
+            s = P.settings_from(s, between=_bool(s_in, "between"), on=_bool(s_in, "on"))
     except P.PauseError as e:
         raise ValueError(str(e))
     ch_in = body.get("choices")
@@ -187,8 +188,9 @@ def _bool(s, k):
 
 
 def cut_args(d: Path) -> list[str]:
-    """["--pauses", "<interview>/report/pauses.json"] when any pause is set to
-    be trimmed, else []. Export adds these to its cut command."""
+    """["--pauses", "<interview>/report/pauses.json"] when Trim long pauses is
+    switched on and any pause is set to be trimmed, else []. Export adds these
+    to its cut command."""
     p = pauses_path(d)
     if not p.exists():
         return []

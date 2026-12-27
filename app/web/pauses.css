@@ -6,6 +6,7 @@
 .pz-presets, .pz-between { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px }
 .pz-presets .lbl, .pz-between .lbl { min-width: 128px }
 .pz-presets .muted { margin-left: 8px }
+.pz-presets + .pz-presets { margin-top: 12px }
 .pz-between { margin-top: 6px }
 .pz-val { display: inline-flex; align-items: center; gap: 10px }
 .pz-val small { font-weight: 400; color: #7a6d66 }

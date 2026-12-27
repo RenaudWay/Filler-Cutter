@@ -82,6 +82,8 @@ document.querySelectorAll("[data-preset]").forEach(k => k.addEventListener("clic
   if (p === "custom") { if (S.preset !== "custom") { tap(k); } return; }
   S = PC.applyPreset(S, p); changed();
 }));
+// Trim long pauses: off until you turn it on; off, Export leaves every pause as it is
+$("on").addEventListener("click", () => { if (!D || !D.found) return; S.on = !S.on; changed(); });
 $("between").addEventListener("click", () => { if (!D || !D.found) return; S.between = !S.between; changed(); });
 
 function changed() { dirty = true; render(); }
@@ -97,22 +99,22 @@ function whoChip(w) {
 function bar(r) {
   // the pause drawn to scale (8 s = full width): kept part solid, trimmed part hatched
   const full = 8, w = Math.min(r.len, full) / full * 100;
-  if (r.choice === "keep") return `<span class="pbar"><span class="pb" style="width:${w}%"><i class="k" style="width:100%"></i></span></span>`;
+  if (r.choice === "keep" || !S.on) return `<span class="pbar"><span class="pb" style="width:${w}%"><i class="k" style="width:100%"></i></span></span>`;
   const a = (r.cut[0] - r.start) / r.len * 100, b = (r.cut[1] - r.start) / r.len * 100;
   return `<span class="pbar"><span class="pb" style="width:${w}%"><i class="k" style="width:${a}%"></i>`
     + `<i class="t" style="width:${b - a}%"></i><i class="k" style="width:${100 - b}%"></i></span></span>`;
 }
 
 function rowHTML(r) {
-  const keep = r.choice === "keep";
+  const keep = r.choice === "keep" || !S.on;
   const who = r.between ? `${whoChip(r.who_before)}<span class="pz-arrow">›</span>${whoChip(r.who_after)}` : whoChip(r.who_before);
   const what = keep ? `<b>${sec(r.len)} s</b>` : `<b>${sec(r.len)} s → ${sec(r.result)} s</b>`;
-  const why = keep ? "kept whole" : r.between ? "between speakers" : "long pause";
+  const why = !S.on ? "not trimmed" : keep ? "kept whole" : r.between ? "between speakers" : "long pause";
   return `<tr data-id="${esc(r.id)}" class="${keep ? "kept" : ""}">
     <td class="tc">${fmtTime(r.start)}<small>#${r.n}</small></td>
     <td class="pz-who">${who}</td>
     <td class="wd">${what}<div class="why">${why}</div>${bar(r)}</td>
-    <td class="cutc"><button class="key cut${keep ? "" : " down"}" data-act="trim" title="Lit: trim this pause. Off: keep it whole."><span class="led"></span>Trim</button></td>
+    <td class="cutc"><button class="key cut${keep ? "" : " down"}" data-act="trim" ${S.on ? "" : "disabled"} title="Lit: trim this pause. Off: keep it whole."><span class="led"></span>Trim</button></td>
     <td class="hear"><button class="key play orig" data-act="before" ${r.clip ? "" : "disabled"}>${TRI}Before</button><button class="key play" data-act="after" ${r.clip && !keep ? "" : "disabled"}>${TRI}After</button></td>
     <td class="ctx">…${esc(r.before.split(" ").slice(-6).join(" "))} <b>[${sec(r.len)} s]</b> ${esc(r.after.split(" ").slice(0, 6).join(" "))}…</td>
   </tr>`;
@@ -143,9 +145,13 @@ function render() {
   $("keep-sec").textContent = `frames · ${(S.keep_frames / S.fps).toFixed(S.keep_frames / S.fps < 1 ? 2 : 1)} s`;
   document.querySelectorAll("[data-preset]").forEach(k => k.classList.toggle("down", k.dataset.preset === S.preset));
   $("between").classList.toggle("down", S.between !== false);
+  $("on").classList.toggle("down", !!S.on);
+  $("on-note").textContent = S.on ? "On: Export also trims the pauses below." : "Off: Export leaves every pause as it is.";
+  $("trim-all").disabled = $("keep-all").disabled = !S.on;
   // rows
   const rows = rowsNow();
-  const trim = rows.filter(r => r.choice !== "keep");
+  const trims = r => !!S.on && r.choice !== "keep";
+  const trim = rows.filter(trims);
   const saves = trim.reduce((t, r) => t + r.len - r.result, 0);
   $("d-listed").textContent = rows.length;
   $("d-trim").textContent = trim.length;
@@ -156,12 +162,12 @@ function render() {
   $("f-keep").textContent = rows.length - trim.length;
   $("f-between").textContent = rows.filter(r => r.between).length;
   document.querySelectorAll("[data-f]").forEach(k => k.classList.toggle("down", k.dataset.f === filter));
-  const shown = rows.filter(r => filter === "all" || (filter === "trim" && r.choice !== "keep")
-    || (filter === "keep" && r.choice === "keep") || (filter === "between" && r.between));
+  const shown = rows.filter(r => filter === "all" || (filter === "trim" && trims(r))
+    || (filter === "keep" && !trims(r)) || (filter === "between" && r.between));
   stopPlay();
   $("rows").innerHTML = shown.map(rowHTML).join("");
   $("none").hidden = rows.length > 0;
-  if (!busy) msg(dirty ? "UNSAVED CHANGES" : `${S.preset.toUpperCase()} · OVER ${sec(S.over)} S · KEEP ${S.keep_frames} FR`);
+  if (!busy) msg(dirty ? "UNSAVED CHANGES" : !S.on ? "TRIMMING IS OFF" : `${S.preset.toUpperCase()} · OVER ${sec(S.over)} S · KEEP ${S.keep_frames} FR`);
 }
 
 document.querySelectorAll("[data-f]").forEach(k => k.addEventListener("click", () => { filter = k.dataset.f; render(); }));
@@ -234,7 +240,7 @@ async function play(r, which, key) {
 // ---------------------------------------------------------------- saving
 async function save() {
   const r = await api("/api/pauses/" + encodeURIComponent(NAME),
-    {settings: {preset: S.preset, over: S.over, keep_frames: S.keep_frames, between: S.between !== false}, choices: C});
+    {settings: {preset: S.preset, over: S.over, keep_frames: S.keep_frames, between: S.between !== false, on: !!S.on}, choices: C});
   if (r.error) { warn({display: "⚠ NOT SAVED", text: r.error, keys: [["OK", () => warn(null)]]}); return false; }
   S = Object.assign({}, r.settings); C = Object.assign({}, r.choices);
   dirty = false; render();
