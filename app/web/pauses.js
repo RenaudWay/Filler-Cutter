@@ -32,6 +32,11 @@ function tell(text, extra) {
   $("warn").scrollIntoView({block: "nearest"});
 }
 const CHOOSE = "Choose an interview on Home first.";
+function notYet() {   // no pauses listed yet: say so instead of hiding or greying the key
+  if (!D) return true;
+  if (!D.found) tell(D.blank ? CHOOSE : "Press Find long pauses first.");
+  return !D.found;
+}
 function tellOff() {
   tell("Trim long pauses is off, so every pause stays whole. Switch it on to choose which ones to trim.",
     [["Switch it on", () => { warn(null); S.on = true; changed(); }]]);
@@ -139,7 +144,6 @@ function render() {
   if (!D) return;
   const found = !!D.found;
   $("empty").hidden = found;
-  $("filters").hidden = !found;
   // faders and keys
   $("over").value = Math.round(S.over * 10);
   $("keep").value = S.keep_frames;
@@ -150,7 +154,9 @@ function render() {
   $("between").classList.toggle("down", S.between !== false);
   $("on").classList.toggle("down", !!S.on);
   $("on-note").textContent = S.on ? (found ? "On: Export also trims the pauses below." : "On: Export also trims the pauses, once they're found and saved.") : "Off: Export leaves every pause as it is.";
+  document.querySelectorAll("[data-f]").forEach(k => k.classList.toggle("down", k.dataset.f === filter));
   if (!found) {
+    ["f-all", "f-trim", "f-keep", "f-between"].forEach(i => { $(i).textContent = "0"; });
     ["d-listed", "d-trim", "d-kept", "d-saves"].forEach(i => { $(i).textContent = "--"; });
     $("rows").innerHTML = ""; $("none").hidden = true;
     if (!D.blank) $("empty-text").textContent = !D.words ? "The transcript isn't ready yet. Run this interview on page 1 first."
@@ -172,7 +178,6 @@ function render() {
   $("f-trim").textContent = trim.length;
   $("f-keep").textContent = rows.length - trim.length;
   $("f-between").textContent = rows.filter(r => r.between).length;
-  document.querySelectorAll("[data-f]").forEach(k => k.classList.toggle("down", k.dataset.f === filter));
   const shown = rows.filter(r => filter === "all" || (filter === "trim" && trims(r))
     || (filter === "keep" && !trims(r)) || (filter === "between" && r.between));
   stopPlay();
@@ -197,8 +202,8 @@ $("rows").addEventListener("click", e => {
   play(r, b.dataset.act, b);
 });
 
-$("trim-all").addEventListener("click", e => { tap(e.currentTarget); if (!S.on) return tellOff(); rowsNow().forEach(r => { delete C[r.id]; }); changed(); });
-$("keep-all").addEventListener("click", e => { tap(e.currentTarget); if (!S.on) return tellOff(); rowsNow().forEach(r => { C[r.id] = "keep"; }); changed(); });
+$("trim-all").addEventListener("click", e => { tap(e.currentTarget); if (notYet()) return; if (!S.on) return tellOff(); rowsNow().forEach(r => { delete C[r.id]; }); changed(); });
+$("keep-all").addEventListener("click", e => { tap(e.currentTarget); if (notYet()) return; if (!S.on) return tellOff(); rowsNow().forEach(r => { C[r.id] = "keep"; }); changed(); });
 
 // ---------------------------------------------------------------- listening
 let actx = null, playing = null;
@@ -302,7 +307,6 @@ function blank(note) {
   D = BLANK; S = Object.assign({}, D.settings); C = {}; dirty = touched = false;
   setFaders();
   render();
-  $("find").hidden = true;
   $("empty-text").innerHTML = (note ? esc(note) + "<br>" : "") +
     "Choose an interview on <b>Home</b> first. Once its review is ready, its long pauses are listed here.";
 }

@@ -421,6 +421,9 @@ def test_long_pauses_page_never_looks_greyed():
     assert css.count("opacity") == 1 and "pointer-events" not in css
     assert '"disabled"' not in js and '"off"' not in js
     assert "disabled" not in (web / "pauses.html").read_text()
+    # nor hidden: the filter row and Before always show
+    assert '$("filters").hidden' not in js and '$("find").hidden' not in js
+    assert ".pz-rows .key.orig { display: inline-flex }" in css
     # with no interview the page shows the real defaults
     d = P.DEFAULTS
     assert (f'settings: {{preset: "{d["preset"]}", over: {d["over"]:g}, keep_frames: {d["keep_frames"]}, '

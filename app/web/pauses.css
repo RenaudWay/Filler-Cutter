@@ -18,7 +18,9 @@
 .pz-empty .pz-findrow { display: flex; justify-content: center; padding: 0 0 26px }
 
 /* ---- filters row and rows ---- */
-.filters[hidden] { display: none }
+/* Before always shows here, in a narrow window too (Wayne, 27 Dec: nothing hidden) */
+.pz-rows .key.orig { display: inline-flex }
+@media (max-width: 1050px) { .pz-rows td.hear .key + .key { margin-left: 8px } }
 .filters .spacer { flex: 1 }
 .pz-rows td.pz-who { white-space: nowrap }
 .pz-arrow { margin: 0 5px; color: #7a6d66; font-weight: 600 }
