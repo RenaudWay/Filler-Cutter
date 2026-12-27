@@ -93,11 +93,12 @@ function render() {
     // Cut key and the second play key, as on the old page
     const auto = !r.fs && isAuto(base(r));
     const src = r.fs ? (r.cut || r.forced) : (auto ? r.cut : r.forced);
-    const on = !!src && (r.fs ? fsOn(r) : willCut(r));
+    const on = r.fs ? fsOn(r) : willCut(r);
     const fb = tr.querySelector(".key.cut");
+    fb.hidden = !src;
     fb.classList.toggle("down", on);
     const after = tr.querySelector(".key.after");
-    after.dataset.src = src || "";
+    after.dataset.src = src || ""; after.disabled = !src;
     after.querySelector("span").textContent = on ? "After Cut" : "If Cut";
     // display numbers (live estimate)
     if (cutsRow(r)) {
@@ -121,14 +122,6 @@ function render() {
     b.querySelector("b").textContent = BLANK ? 0 : c[b.dataset.f];
   });
   window.COUNTS = c;  // for the parity check
-}
-
-// a row with no clean cut keeps its Cut and If Cut keys (nothing is hidden or greyed, 27 Dec): they say why
-function noCut(r) {
-  const why = r.clash ? `it overlaps “${r.clash}”` : r.fs && r.problem ? r.problem
-    : r.hiss ? "the sound may be part of a word" : "there's no clear sound to cut";
-  say(`#${r.n} can't be cut cleanly: ${why}. It stays in, with a marker.`, [["OK", () => say(null)]]);
-  $("warn").scrollIntoView({block: "nearest"});
 }
 
 function choices() {
@@ -195,7 +188,9 @@ async function blank(note) {
     `<div class="dline" style="justify-content:center"><span class="seg" style="font-size:15px">NO INTERVIEW LOADED</span></div>`);
   document.querySelectorAll(".person").forEach(p => p.insertAdjacentHTML("beforeend",
     `<div class="hint">Frames of quiet needed before and after an um before it is cut. Higher = fewer, safer cuts. “Cut likely ums” also cuts short sounds with no word.</div>`));
+  $("filters").classList.add("off");
   $("filters").insertAdjacentHTML("afterend", `<div class="hint">The keys sort the list: Auto cut (clean, cut for you) · Likely um · Marker (left in, marked in Final Cut) · Listen (check by ear) · False starts · Not English.</div>`);
+  $("export").classList.add("off"); $("export").disabled = true;
   document.querySelector("table.rows").classList.add("blank");
   $("empty").outerHTML = `<div class="startcard"><h3>Nothing to review yet</h3><ol>
     <li>Put the interview's Final Cut XML and its WAV files in a folder inside <b>Movies › Filler Cutter Files</b>.</li>
@@ -220,7 +215,7 @@ function setup(d) {
   $("volrow").innerHTML = `<div class="vol" title="Clip volume: the middle is the normal level. Boost goes up to +12 dB for a quiet source, with a limiter that keeps peaks below full scale."><div class="lbl">Volume</div><div class="vline"><span class="num" id="vol-db"></span><span class="vtrack"><input class="fader" id="vol" type="range" min="0" max="100" step="1" aria-label="Clip volume"><span class="vtick" style="--p:.75">+6</span><span class="vtick" style="--p:1">+12</span></span></div></div>`;
 
   volStart();
-  exportKey(() => BLANK ? "" : NAME, text => say(text),
+  exportKey(() => NAME, text => say(text),
             () => dirty ? "You have changes that aren't saved: press Save choices first, then Export." : null);
   $("people").innerHTML = GROUPS.map((g, k) => `
     <div class="person"><div class="hd"><span title="Frames of quiet a filler needs before and after it to be cut${g.saved ? ` (saved as ${esc(g.saved)})` : ""}. Fillers below this stay in, with a to-do marker.">${esc(g.label)}: Silent frames${g.saved ? ` <small>· ${esc(g.saved)}</small>` : ""}</span><span class="num" data-v="${k}"></span></div>
@@ -238,8 +233,8 @@ function setup(d) {
 }
 
 $("filters").addEventListener("click", e => {
+  if (BLANK) return;
   const b = e.target.closest(".key"); if (!b) return;
-  if (BLANK) { tap(b); return say("These keys sort the list once an interview's review is open."); }
   filter = b.dataset.f; render();
 });
 
@@ -248,7 +243,6 @@ $("rows").addEventListener("click", e => {
   const fb = e.target.closest(".key.cut");
   if (fb) {
     const r = ROWS[+fb.closest("tr").dataset.i], auto = !r.fs && isAuto(base(r));
-    if (!fb.closest("tr").querySelector(".key.after").dataset.src) { tap(fb); return noCut(r); }
     if (r.fs) { const on = fsOn(r); r.approved = !on; r.force = null; }
     else if (willCut(r)) r.force = auto ? false : null;
     else r.force = auto ? null : true;
@@ -263,8 +257,7 @@ $("rows").addEventListener("click", e => {
     w.className = "who " + (r.who === "Host" ? "host" : "") + (r.who !== r.was ? " changed" : "");
     changed(); return;
   }
-  const b = e.target.closest(".key.play"); if (!b) return;
-  if (!b.dataset.src) { tap(b); return noCut(ROWS[+b.closest("tr").dataset.i]); }
+  const b = e.target.closest(".key.play"); if (!b || b.disabled) return;
   if (playing === b) { player.pause(); b.classList.remove("down"); playing = null; return; }
   if (playing) playing.classList.remove("down");
   volWire();  // inside the click, so the browser lets the sound through
@@ -325,10 +318,5 @@ $("save").addEventListener("click", () => press($("save"), async () => {
 }));
 
 
-// 1.2: the page keys ask before leaving with unsaved choices
-window.pageLeave = () => {
-  if (dirty && !confirm("Leave without saving your choices?")) return false;
-  dirty = false; return true;
-};
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 load();

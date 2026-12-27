@@ -207,7 +207,6 @@ class Runner:
                 self._tool(["held", fillers], log)
                 self._tool(["foreign", fillers], log)
                 self._mark(rep, job, done, 5, notes)
-                self._pauses(d, check, rep / "step 5.log")
             # 6. Claude: word check and false starts
             if 6 not in done:
                 log = rep / "step 6.log"
@@ -255,19 +254,6 @@ class Runner:
             self.progress.update(problem=str(e))
         finally:
             self.progress["running"] = False
-
-    # ---- helpers ----
-    @staticmethod
-    def _pauses(d, check, log):
-        """1.2 (27 Dec): find the long pauses, so the Long pauses page opens ready.
-        Never stops the run: if it fails, the page has a Find key."""
-        try:
-            from . import pauses as PZ
-            wavs = [w for w in (check.host_wav, check.guest_wav) if w] or check.wavs[:1]
-            PZ.find(d, [Path(w) for w in wavs])
-        except Exception as e:
-            with Path(log).open("a") as fh:
-                fh.write(f"long pauses not found ({type(e).__name__}: {e}); use Find on the Long pauses page\n")
 
     # ---- helpers ----
     @staticmethod

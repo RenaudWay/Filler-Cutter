@@ -25,7 +25,6 @@ from . import angles as AN
 from . import choices as CH
 from . import claude as CL
 from . import folders as F
-from . import pauses as PZ
 from .pipeline import Job, Runner, run_tool
 from .store import Store
 
@@ -163,24 +162,6 @@ class App:
                 AN.set_use(d, True)
             return {**r, "use": AN.uses_angles(d)}
 
-    # ---- Long pauses (1.2, 27 Dec) ----
-    def pauses_find(self, name):
-        d = self.interview(name)
-        if self.runner.busy and self.runner.progress.get("name") == name:
-            return {"error": "This interview is still running."}, 409
-        with self.locks[name]:
-            return PZ.find(d, self._pause_audio(name, d))
-
-    def _pause_audio(self, name, d):
-        """The WAV(s) this interview was run with: both mics, or the one mixed mic."""
-        s = self.store.slot(name)
-        try:
-            c = F.check_folder(d, s.mic if s and s.mic in ("mixed", "two") else None)
-        except Exception:
-            return None
-        wavs = [w for w in (c.host_wav, c.guest_wav) if w] or c.wavs[:1]
-        return [Path(w) for w in wavs] or None
-
     # ---- the one Export (main page) ----
     def _filler_ready(self, name):
         s = self.store.slot(name)
@@ -212,8 +193,7 @@ class App:
                 s = self.store.slot(name)
                 project = Path(s.project) if s.project else F.find_project(d)[0]
                 try:
-                    c = CH.make_fcp(d, project, s.host_as, s.guest_as, tool=self.tool,
-                                    extra=PZ.cut_args(d))  # 1.2: the long pauses you trim
+                    c = CH.make_fcp(d, project, s.host_as, s.guest_as, tool=self.tool)
                 except (CH.ChoiceError, FileExistsError) as e:
                     return {"error": str(e)}, 400
                 self.store.update(name, status=f"CUT v{c['version']}")
@@ -221,7 +201,7 @@ class App:
                 if c.get("valid") is False:
                     return {"error": f"Made “{Path(c['file']).name}”, but it failed Final Cut Pro's check, "
                                      f"so don't import it. Tell Claude. {c.get('message', '')}"}, 400
-                r.update(cuts=c["cuts"], markers=c["markers"], saved_s=c["saved_s"], pauses=c.get("pauses", 0))
+                r.update(cuts=c["cuts"], markers=c["markers"], saved_s=c["saved_s"])
                 r["made"].append(c["file"])
                 src = c["file"]
             if angles:
@@ -378,15 +358,6 @@ class App:
         m = re.fullmatch(r"/api/angles/(.+)/(preview|use)", route)
         if m:
             return self._angles_run(unquote(m.group(1)), body, m.group(2) == "use")
-        m = re.fullmatch(r"/api/pauses/(.+)/find", route)
-        if m:
-            return self.pauses_find(unquote(m.group(1)))
-        m = re.fullmatch(r"/api/pauses/(.+)", route)
-        if m:
-            name = unquote(m.group(1))
-            d = self.interview(name)
-            with self.locks[name]:
-                return PZ.save(d, body)
         m = re.fullmatch(r"/api/export/(.+)", route)
         if m:
             return self.export(unquote(m.group(1)))
@@ -527,12 +498,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_text(_page("angles.html", TOKEN=self.app.token, THEME=self.app.look()), TYPES[".html"])
             if raw in ("/review", "/review/"):  # 1.1 (17 Dec): the blank Review page, before any interview
                 return self.send_text(_page("review.html", TOKEN=self.app.token, NAME="", THEME=self.app.look()), TYPES[".html"])
-            if raw in ("/pauses", "/pauses/"):  # 1.2 (27 Dec): Long pauses, before any interview
-                return self.send_text(_page("pauses.html", TOKEN=self.app.token, NAME="", THEME=self.app.look()), TYPES[".html"])
-            if raw.startswith("/pauses/"):
-                name = unquote(raw[len("/pauses/"):])
-                self.app.interview(name)
-                return self.send_text(_page("pauses.html", TOKEN=self.app.token, NAME=name, THEME=self.app.look()), TYPES[".html"])
             if raw.startswith("/review/"):
                 name = unquote(raw[len("/review/"):])
                 self.app.interview(name)
@@ -556,8 +521,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"interviews": self.app.angles_list()})
             if raw.startswith("/api/angles/"):
                 return self.send_json(self.app.angles(unquote(raw[len("/api/angles/"):])))
-            if raw.startswith("/api/pauses/"):
-                return self.send_json(PZ.data(self.app.interview(unquote(raw[len("/api/pauses/"):]))))
             if raw.startswith("/api/review/"):
                 return self.send_json(self.app.review(unquote(raw[len("/api/review/"):])))
             if raw.startswith("/api/log/"):
