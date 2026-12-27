@@ -412,18 +412,31 @@ def test_orange_keys_never_look_greyed():
     assert ".big:disabled" not in after
 
 
-def test_long_pauses_page_never_looks_greyed():
-    # Wayne, 27 Dec: nothing is greyed out, even with no interview loaded
+def test_nothing_is_greyed_or_hidden():
+    # Wayne, 27 Dec: "I don't want anything hidden", and nothing greyed out, on every page
+    import re
+    from app import angles as AN
     from fillercut.pausecut import core as P
     web = Path(SV.__file__).parent / "web"
-    js, css = (web / "pauses.js").read_text(), (web / "pauses.css").read_text()
-    assert ".key:disabled, .big:disabled { opacity: 1 }" in css
-    assert css.count("opacity") == 1 and "pointer-events" not in css
-    assert '"disabled"' not in js and '"off"' not in js
-    assert "disabled" not in (web / "pauses.html").read_text()
-    # nor hidden: the filter row and Before always show
-    assert '$("filters").hidden' not in js and '$("find").hidden' not in js
-    assert ".pz-rows .key.orig { display: inline-flex }" in css
+    js = {f.name: f.read_text() for f in web.glob("*.js")}
+    for name in ("look.css", "pauses.css"):
+        text = re.sub(r"/\*.*?\*/", "", (web / name).read_text(), flags=re.S)
+        for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", text):
+            if ":disabled" in sel or ".off" in sel or ".key" in sel or ".big" in sel:
+                assert not re.search(r"opacity: *0?\.|pointer-events", body), sel
+            if re.search(r"\.(key|big)\b", sel) and "[hidden]" not in sel:
+                assert "display: none" not in body, sel
+    # keys are only ever held while they work (Export, a shot list), never switched off for a state
+    for name in ("pauses.js", "review.js"):
+        assert "disabled" not in js[name].replace('$("find").disabled = true', ""), name
+        assert '"off"' not in js[name] and "fb.hidden" not in js[name]
+    assert '$("filters").hidden' not in js["pauses.js"] and '$("find").hidden' not in js["pauses.js"]
+    # the empty Angle switching page shows the real defaults
+    e = re.search(r"const EMPTY = \{(.*?)\};", js["angles.js"], re.S).group(1)
+    for k, v in AN.PACING.items():
+        assert f"{k}: {v:g}" in e
+    assert "disabled" not in (web / "pauses.html").read_text() + (web / "angles.html").read_text()
+    js = js["pauses.js"]
     # with no interview the page shows the real defaults
     d = P.DEFAULTS
     assert (f'settings: {{preset: "{d["preset"]}", over: {d["over"]:g}, keep_frames: {d["keep_frames"]}, '

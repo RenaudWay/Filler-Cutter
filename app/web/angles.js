@@ -32,12 +32,24 @@ async function anglesOpen(name) {
   aSay("");  // no standing note under the buttons; results and warnings still show here
 }
 
+// With no angles to show, every key and fader still shows, at its usual setting, and moves
+// (27 Dec, Wayne: nothing hidden or greyed). Same defaults as angles.py.
+const EMPTY = {roles: {}, mics: {}, mode: "variety", cover: {closeup: true, wide: true, listener: false},
+  open_wide: true, both_wide: true, ignore_short: true,
+  min_shot: 2, cutaway_min: 3, cutaway_max: 5, cutaway_after: 6, lead_frames: 2};
 function showEmpty(msg) {
-  A.data = null; A.c = null;
+  A.data = {empty: msg, angles: [], roles: [], layouts: {}, choice: null, choices: EMPTY};
+  A.c = JSON.parse(JSON.stringify(EMPTY)); A.layout = "";
   $("a-cut").textContent = "";
-  $("a-cards").innerHTML = ""; $("a-pace").innerHTML = "";
+  drawAngles(); drawUse();
+  $("a-cards").innerHTML = `<span class="muted">The interview's angles are listed here.</span>`;
   aSay(msg);
-  $("a-preview").disabled = $("a-use").disabled = $("a-off").disabled = true;
+}
+// true when there are no angles to work on, and says so under the keys
+function nothingYet(b) {
+  if (!A.data) return true;
+  if (A.data.empty) { tap(b); aSay(A.data.empty); }
+  return !!A.data.empty;
 }
 
 async function anglesStart() {
@@ -61,7 +73,6 @@ $("a-pick").addEventListener("change", e => {
 
 function drawAngles() {
   const d = A.data, c = A.c;
-  $("a-preview").disabled = $("a-use").disabled = false;
   $("a-cards").innerHTML = d.angles.filter(a => a.video).map(a => {
     const opts = d.roles.map(r => `<option value="${esc(r)}"${(c.roles[a.name] || "Not used") === r ? " selected" : ""}>${esc(ROLE_LABEL[r] || r)}</option>`).join("");
     return `<div class="acard"><div class="top2"><span class="aname">${esc(a.name)}</span><span title="${esc(a.files.join(", "))}">${esc(a.files.join(", "))}</span></div>
@@ -90,6 +101,7 @@ function drawMics() {
     const el = $("a-mic-" + who);
     el.innerHTML = (who === "Guest" ? `<option value="">None (one person)</option>` : "") +
       A.data.angles.filter(a => a.audio).map(a => `<option value="${esc(a.name)}">${esc(micLabel(a))}</option>`).join("");
+    if (!el.options.length) el.innerHTML = `<option value="">No mics yet</option>`;
     el.value = A.c.mics[who] || "";
   }
 }
@@ -108,12 +120,11 @@ function drawUse() {
   $("a-off").classList.toggle("down", ch === false);
   $("a-use").textContent = ch === true ? "IN EXPORT ✓" : "USE IN EXPORT";
   $("a-off").textContent = ch === false ? "LEFT OUT ✓" : "LEAVE OUT OF EXPORT";
-  $("a-off").disabled = false;
 }
 
 async function aRun(use) {
-  if (!A.data || A.busy) return;
   const b = $(use ? "a-use" : "a-preview");
+  if (A.busy || nothingYet(b)) return;
   A.busy = true; b.classList.add("down"); b.disabled = true;
   aSay("Working out the shots… (reading both mics)");
   try {
@@ -169,14 +180,14 @@ document.addEventListener("click", async e => {
 $("a-preview").addEventListener("click", () => aRun(false));
 $("a-use").addEventListener("click", () => aRun(true));
 $("a-off").addEventListener("click", async e => {
-  if (!A.data || A.busy) return;
+  if (A.busy || nothingYet(e.currentTarget)) return;
   const r = await api(`/api/angles/${encodeURIComponent(A.name)}/use`, {off: true});
   if (r.error) return aSay("⚠ " + r.error);
   A.data.use = false; A.data.choice = false; drawUse();
   aSay("Left out: Export makes the filler cut only for this interview.");
 });
 $("a-savelayout").addEventListener("click", async e => {
-  if (!A.c) return;
+  if (nothingYet(e.currentTarget)) return;
   tap(e.currentTarget);
   const name = (window.prompt("Name this layout (for example the show's name):", A.layout || "") || "").trim();
   if (!name) return;

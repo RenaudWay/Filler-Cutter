@@ -33,7 +33,8 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
        cursor: pointer; user-select: none; white-space: nowrap; box-shadow: 0 3px 0 #a39c94, 0 5px 8px rgba(0,0,0,.15);
        transition: transform .08s, box-shadow .08s, background .08s }
 .key.down { transform: translateY(3px); box-shadow: none }
-.key:disabled, .key.off { opacity: .45; cursor: default }
+/* 1.2 (27 Dec, Wayne): no key is ever greyed out or hidden, on any page. One that can't do
+   anything yet still looks pressable, and says why when it's pressed. */
 .key.small { height: 30px; font-size: 12px; padding: 2px 14px 0 }
 .led { width: 8px; height: 8px; margin-top: -2px; border-radius: 50%; background: #a39c94; flex: none;
        transition: background .1s, box-shadow .1s }
@@ -50,8 +51,6 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .big.orange { color: #fff; background: linear-gradient(#ff7a33, #e5541a) }
 .big.lightk { color: #2E2723; background: rgba(255,255,255,.55) }
 .big.down { transform: translateY(3px); box-shadow: none }
-.big:disabled { opacity: .5; cursor: default }
-.big.down:disabled { opacity: 1 }
 #start:disabled { opacity: 1; cursor: default }  /* START never looks greyed */
 
 /* dark display */
@@ -170,14 +169,11 @@ td.wd .why { font-size: 11.5px; color: #7a6d66; margin-top: 3px; max-width: 260p
 .key.cut { height: 38px; min-width: 84px; padding: 2px 17px 0 18px; gap: 11px; font-size: 13px; letter-spacing: .02em }
 .key.cut .led { background: #a39c94; box-shadow: none }
 .key.cut.down .led { background: #ff6a1f; box-shadow: 0 0 4px rgba(255,106,31,.75) }
-.key.cut[hidden] { display: none }
 td.hear { white-space: nowrap }
 .key.play { padding: 2px 15px 0 19px; height: 32px; font-size: 12px }
 .key.play .tri { width: 9px; height: 10px; margin-top: -2px; overflow: visible; fill: #8a817a; transition: fill .1s }
 .key.play.down .tri { fill: #ff6a1f; filter: drop-shadow(0 0 4px rgba(255,106,31,.75)) }
-.key.play:disabled { opacity: .4; cursor: default }
 td.hear .key + .key { margin-left: 8px }
-@media (max-width: 1050px) { .key.orig { display: none } td.hear .key + .key { margin-left: 0 } }
 td.ctx { color: #7a6d66; font-size: 12px } td.ctx b { color: #2E2723 }
 .foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 16px 0 18px; margin-top: 4px;
         background: linear-gradient(rgba(222,218,212,0), #dedad4 35%) }
@@ -302,8 +298,6 @@ html.dark .volrow .vol .lbl { color: #e6ddd5 }
 .volrow input.fader::-moz-range-thumb { background: #f4f3f0 }
 html.dark .volrow input.fader::-webkit-slider-thumb { background: linear-gradient(var(--ink), var(--ink)) center 13px / 12px 2px no-repeat, var(--keylight) }
 html.dark .volrow input.fader::-moz-range-thumb { background: var(--keylight) }
-.big:disabled { opacity: .55; cursor: default }
-.row1 .key.off { opacity: .45; cursor: default }
 .row1 .key[hidden] { display: none }
 
 /* 1.1 (17 Dec): an orange key never looks greyed out, on any page, even while it can't be pressed */
@@ -316,8 +310,6 @@ html.dark .volrow input.fader::-moz-range-thumb { background: var(--keylight) }
 .startcard h3 { margin: 0 0 10px; font-size: 16px; color: #2E2723 }
 .startcard ol { margin: 0 0 14px 18px; padding: 0; font-size: 13px; line-height: 1.7; color: #3d3532 }
 .startcard .keys { display: flex; gap: 10px }
-.filters.off .key { opacity: .45; cursor: default }
-table.rows.blank { table-layout: fixed }
 table.rows.blank td:nth-child(1) { width: 10.7% } table.rows.blank td:nth-child(2) { width: 7.4% }
 table.rows.blank td:nth-child(3) { width: 22.6% } table.rows.blank td:nth-child(4) { width: 10.5% }
 table.rows.blank td:nth-child(5) { width: 12.3% } table.rows.blank td:nth-child(6) { width: 36.5% }
