@@ -2,7 +2,8 @@
    Only new rules: everything else comes from look.css, light and dark. */
 
 /* ---- controls ---- */
-.panel.pz.off { opacity: .45; pointer-events: none }
+/* nothing on this page is ever greyed out (Wayne, 27 Dec), not even while a key works */
+.key:disabled, .big:disabled { opacity: 1 }
 .pz-presets, .pz-between { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px }
 .pz-presets .lbl, .pz-between .lbl { min-width: 128px }
 .pz-presets .muted { margin-left: 8px }
@@ -21,19 +22,15 @@
 .filters .spacer { flex: 1 }
 .pz-rows td.pz-who { white-space: nowrap }
 .pz-arrow { margin: 0 5px; color: #7a6d66; font-weight: 600 }
-.pz-rows tr.kept td.wd b { color: #7a6d66; font-weight: 500 }
 .pz-rows td.cutc { width: 1% }
 .pbar { display: block; width: 170px; height: 8px; margin-top: 7px; border-radius: 4px; background: rgba(122,111,104,.14) }
 .pbar .pb { display: flex; height: 8px; border-radius: 4px; overflow: hidden }
 .pbar i { display: block; height: 8px }
 .pbar i.k { background: #2e2723 }
 .pbar i.t { background: repeating-linear-gradient(135deg, #ff6a1f 0 3px, rgba(255,106,31,.28) 3px 6px) }
-.pz-rows tr.kept .pbar i.k { background: #a39c94 }
 
 /* ---- dark: warm charcoal, green light, no orange ---- */
-html.dark .pz-val small, html.dark .pz-ticks, html.dark .pz-arrow,
-html.dark .pz-rows tr.kept td.wd b { color: var(--label) }
+html.dark .pz-val small, html.dark .pz-ticks, html.dark .pz-arrow { color: var(--label) }
 html.dark .pbar { background: rgba(230,232,229,.08) }
 html.dark .pbar i.k { background: var(--ink) }
 html.dark .pbar i.t { background: repeating-linear-gradient(135deg, var(--lit) 0 3px, rgba(111,242,160,.22) 3px 6px) }
-html.dark .pz-rows tr.kept .pbar i.k { background: var(--ledoff) }

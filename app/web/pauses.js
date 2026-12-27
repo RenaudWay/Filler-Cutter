@@ -13,7 +13,7 @@ const TRI = '<svg class="tri" viewBox="0 0 9 10"><path d="M0 0L9 5L0 10z"/></svg
 
 themeSwitch(document.documentElement.className === "dark" ? "dark" : "light");
 const PAGES = pageKeys("pauses");
-exportKey(() => NAME, text => warn({text, keys: [["OK", () => warn(null)]]}),
+exportKey(() => D && D.blank ? "" : NAME, text => warn({text, keys: [["OK", () => warn(null)]]}),
           () => dirty ? "You have changes that aren't saved: press Save choices first, then Export." : null);
 document.querySelector(".row1").insertAdjacentHTML("beforeend", `<span class="where">${esc(NAME)}</span>`);
 
@@ -21,6 +21,21 @@ let D = null;          // page data from the server
 let S = null;          // settings shown (moved by the faders)
 let C = {};            // choices: id -> "keep"
 let filter = "all", dirty = false, busy = false;
+let touched = false;   // settings moved before the pauses were found: kept when Find finishes
+
+// Nothing on this page is ever greyed out (Wayne, 27 Dec): a key that can't do
+// anything yet says what to do first instead.
+const BLANK = {found: false, words: false, audio: [], blank: true, ranges: {over: [1, 8], keep_s: 5},
+  settings: {preset: "natural", over: 2, keep_frames: 25, fps: 25, between: true, on: false}};
+function tell(text, extra) {
+  warn({text, keys: [...(extra || []), ["OK", () => warn(null)]]});
+  $("warn").scrollIntoView({block: "nearest"});
+}
+const CHOOSE = "Choose an interview on Home first.";
+function tellOff() {
+  tell("Trim long pauses is off, so every pause stays whole. Switch it on to choose which ones to trim.",
+    [["Switch it on", () => { warn(null); S.on = true; changed(); }]]);
+}
 
 const fmtTime = s => { s = Math.max(0, s); const m = Math.floor(s / 60), x = Math.floor(s % 60);
   return `${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}`; };
@@ -52,7 +67,7 @@ async function load() {
   if (d.error && d._status === 404) return blank(`“${NAME}” isn't in your Filler Cutter Files folder.`);
   if (d.error) return warn({display: "⚠ CAN'T OPEN", text: d.error});
   D = d; S = Object.assign({}, d.settings); C = Object.assign({}, d.choices || {});
-  dirty = false;
+  dirty = touched = false;
   setFaders();
   render();
 }
@@ -74,19 +89,19 @@ function ticks(input, list) {
   box.innerHTML = list.map(([f, t]) => `<span style="left:calc(9px + (100% - 18px) * ${f})">${t}</span>`).join("");
 }
 
-$("over").addEventListener("input", e => { S.over = Number(e.target.value) / 10; S.preset = PC.presetName(S); changed(); });
-$("keep").addEventListener("input", e => { S.keep_frames = Number(e.target.value); S.preset = PC.presetName(S); changed(); });
+$("over").addEventListener("input", e => { if (!D) return; S.over = Number(e.target.value) / 10; S.preset = PC.presetName(S); changed(); });
+$("keep").addEventListener("input", e => { if (!D) return; S.keep_frames = Number(e.target.value); S.preset = PC.presetName(S); changed(); });
 document.querySelectorAll("[data-preset]").forEach(k => k.addEventListener("click", () => {
-  if (!D || !D.found) return;
+  if (!D) return;
   const p = k.dataset.preset;
   if (p === "custom") { if (S.preset !== "custom") { tap(k); } return; }
   S = PC.applyPreset(S, p); changed();
 }));
 // Trim long pauses: off until you turn it on; off, Export leaves every pause as it is
-$("on").addEventListener("click", () => { if (!D || !D.found) return; S.on = !S.on; changed(); });
-$("between").addEventListener("click", () => { if (!D || !D.found) return; S.between = !S.between; changed(); });
+$("on").addEventListener("click", () => { if (!D) return; S.on = !S.on; changed(); });
+$("between").addEventListener("click", () => { if (!D) return; S.between = !S.between; changed(); });
 
-function changed() { dirty = true; render(); }
+function changed() { if (D.found) dirty = true; else touched = true; render(); }
 
 // ---------------------------------------------------------------- rows
 function rowsNow() { return PC.listed(D.candidates || [], S, C); }
@@ -114,8 +129,8 @@ function rowHTML(r) {
     <td class="tc">${fmtTime(r.start)}<small>#${r.n}</small></td>
     <td class="pz-who">${who}</td>
     <td class="wd">${what}<div class="why">${why}</div>${bar(r)}</td>
-    <td class="cutc"><button class="key cut${keep ? "" : " down"}" data-act="trim" ${S.on ? "" : "disabled"} title="Lit: trim this pause. Off: keep it whole."><span class="led"></span>Trim</button></td>
-    <td class="hear"><button class="key play orig" data-act="before" ${r.clip ? "" : "disabled"}>${TRI}Before</button><button class="key play" data-act="after" ${r.clip && !keep ? "" : "disabled"}>${TRI}After</button></td>
+    <td class="cutc"><button class="key cut${keep ? "" : " down"}" data-act="trim" title="Lit: trim this pause. Off: keep it whole."><span class="led"></span>Trim</button></td>
+    <td class="hear"><button class="key play orig" data-act="before">${TRI}Before</button><button class="key play" data-act="after">${TRI}After</button></td>
     <td class="ctx">…${esc(r.before.split(" ").slice(-6).join(" "))} <b>[${sec(r.len)} s]</b> ${esc(r.after.split(" ").slice(0, 6).join(" "))}…</td>
   </tr>`;
 }
@@ -123,20 +138,8 @@ function rowHTML(r) {
 function render() {
   if (!D) return;
   const found = !!D.found;
-  $("controls").classList.toggle("off", !found);
   $("empty").hidden = found;
   $("filters").hidden = !found;
-  $("save").disabled = !found;
-  if (!found) {
-    ["d-listed", "d-trim", "d-kept", "d-saves"].forEach(i => { $(i).textContent = "--"; });
-    $("rows").innerHTML = ""; $("none").hidden = true;
-    $("empty-text").textContent = !D.words ? "The transcript isn't ready yet. Run this interview on page 1 first."
-      : !D.audio.length ? "There's no timeline audio (WAV) in this interview's folder."
-      : "No pauses found yet for this interview. It takes a few seconds.";
-    $("find").disabled = !D.words || !D.audio.length || busy;
-    if (!busy) msg("PRESS FIND LONG PAUSES");
-    return;
-  }
   // faders and keys
   $("over").value = Math.round(S.over * 10);
   $("keep").value = S.keep_frames;
@@ -146,8 +149,16 @@ function render() {
   document.querySelectorAll("[data-preset]").forEach(k => k.classList.toggle("down", k.dataset.preset === S.preset));
   $("between").classList.toggle("down", S.between !== false);
   $("on").classList.toggle("down", !!S.on);
-  $("on-note").textContent = S.on ? "On: Export also trims the pauses below." : "Off: Export leaves every pause as it is.";
-  $("trim-all").disabled = $("keep-all").disabled = !S.on;
+  $("on-note").textContent = S.on ? (found ? "On: Export also trims the pauses below." : "On: Export also trims the pauses, once they're found and saved.") : "Off: Export leaves every pause as it is.";
+  if (!found) {
+    ["d-listed", "d-trim", "d-kept", "d-saves"].forEach(i => { $(i).textContent = "--"; });
+    $("rows").innerHTML = ""; $("none").hidden = true;
+    if (!D.blank) $("empty-text").textContent = !D.words ? "The transcript isn't ready yet. Run this interview on page 1 first."
+      : !D.audio.length ? "There's no timeline audio (WAV) in this interview's folder."
+      : "No pauses found yet for this interview. It takes a few seconds.";
+    if (!busy) msg(D.blank ? "NO INTERVIEW LOADED" : "PRESS FIND LONG PAUSES");
+    return;
+  }
   // rows
   const rows = rowsNow();
   const trims = r => !!S.on && r.choice !== "keep";
@@ -179,20 +190,22 @@ $("rows").addEventListener("click", e => {
   const r = rowsNow().find(x => x.id === id);
   if (!r) return;
   if (b.dataset.act === "trim") {
+    if (!S.on) return tellOff();
     if (r.choice === "keep") delete C[id]; else C[id] = "keep";
     changed(); return;
   }
   play(r, b.dataset.act, b);
 });
 
-$("trim-all").addEventListener("click", e => { tap(e.currentTarget); rowsNow().forEach(r => { delete C[r.id]; }); changed(); });
-$("keep-all").addEventListener("click", e => { tap(e.currentTarget); rowsNow().forEach(r => { C[r.id] = "keep"; }); changed(); });
+$("trim-all").addEventListener("click", e => { tap(e.currentTarget); if (!S.on) return tellOff(); rowsNow().forEach(r => { delete C[r.id]; }); changed(); });
+$("keep-all").addEventListener("click", e => { tap(e.currentTarget); if (!S.on) return tellOff(); rowsNow().forEach(r => { C[r.id] = "keep"; }); changed(); });
 
 // ---------------------------------------------------------------- listening
 let actx = null, playing = null;
 const buffers = {};
 
 async function clipBuffer(r) {
+  if (!r.clip) throw new Error("The clip for this pause is missing. Press Find again.");
   if (buffers[r.clip]) return buffers[r.clip];
   const url = "/files/" + encodeURIComponent(NAME) + "/review/clips/" + encodeURIComponent(r.clip);
   const res = await fetch(url);
@@ -215,7 +228,7 @@ async function play(r, which, key) {
   if (again) return;
   let buf;
   try { buf = await clipBuffer(r); }
-  catch (e) { return warn({text: e.message, keys: [["OK", () => warn(null)]]}); }
+  catch (e) { return tell(e.message); }
   if (actx.state === "suspended") await actx.resume();
   const t = actx.currentTime + 0.03, srcs = [];
   const part = (from, to, at) => {
@@ -225,7 +238,7 @@ async function play(r, which, key) {
     s.start(at, from, to - from); srcs.push(s);
   };
   const end = buf.duration;
-  if (which === "before") part(0, end, t);
+  if (which === "before" || !S.on || r.choice === "keep") part(0, end, t);  // kept whole: After sounds the same
   else {
     // After: skip the part the trim takes out
     const a = Math.max(0, r.cut[0] - r.clip_start), b = Math.min(end, r.cut[1] - r.clip_start);
@@ -248,20 +261,25 @@ async function save() {
 }
 
 $("save").addEventListener("click", async e => {
-  const b = e.currentTarget; if (busy) return;
+  const b = e.currentTarget; if (busy || !D) return;
+  if (!D.found) { tap(b); return tell(D.blank ? CHOOSE : "Press Find long pauses first, then save your choices."); }
   b.classList.add("down"); busy = true;
   try { if (await save()) { msg("SAVED"); setTimeout(() => { if (!dirty) render(); }, 2500); } }
   finally { busy = false; b.classList.remove("down"); }
 });
 
 async function find() {
-  if (busy) return;
+  if (busy || !D) return;
+  if (D.blank) return tell(CHOOSE);
+  if (!D.words) return tell("The transcript isn't ready yet. Run this interview on Home first.");
+  if (!D.audio.length) return tell("There's no timeline audio (WAV) in this interview's folder.");
   busy = true; warn(null); msg("FINDING LONG PAUSES…");
   $("find").classList.add("down"); $("find").disabled = true;
   try {
     const d = await api("/api/pauses/" + encodeURIComponent(NAME) + "/find", {});
     if (d.error) return warn({display: "⚠ FIND FAILED", text: d.error, keys: [["OK", () => warn(null)]]});
-    D = d; S = Object.assign({}, d.settings); C = Object.assign({}, d.choices || {}); dirty = false;
+    D = d; S = touched ? Object.assign({}, S, {fps: d.settings.fps}) : Object.assign({}, d.settings);
+    C = Object.assign({}, d.choices || {}); dirty = touched; touched = false;
     Object.keys(buffers).forEach(k => delete buffers[k]);
     setFaders();
   } finally { busy = false; $("find").classList.remove("down"); render(); }
@@ -281,13 +299,12 @@ window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); 
 
 // 1.2: the Long pauses page before any interview has been chosen (like the blank Review page)
 function blank(note) {
-  D = {found: false, words: false, audio: []};
+  D = BLANK; S = Object.assign({}, D.settings); C = {}; dirty = touched = false;
+  setFaders();
   render();
-  $("export").classList.add("off"); $("export").disabled = true;
   $("find").hidden = true;
   $("empty-text").innerHTML = (note ? esc(note) + "<br>" : "") +
     "Choose an interview on <b>Home</b> first. Once its review is ready, its long pauses are listed here.";
-  msg("NO INTERVIEW LOADED");
 }
 
 load();

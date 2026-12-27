@@ -412,6 +412,22 @@ def test_orange_keys_never_look_greyed():
     assert ".big:disabled" not in after
 
 
+def test_long_pauses_page_never_looks_greyed():
+    # Wayne, 27 Dec: nothing is greyed out, even with no interview loaded
+    from fillercut.pausecut import core as P
+    web = Path(SV.__file__).parent / "web"
+    js, css = (web / "pauses.js").read_text(), (web / "pauses.css").read_text()
+    assert ".key:disabled, .big:disabled { opacity: 1 }" in css
+    assert css.count("opacity") == 1 and "pointer-events" not in css
+    assert '"disabled"' not in js and '"off"' not in js
+    assert "disabled" not in (web / "pauses.html").read_text()
+    # with no interview the page shows the real defaults
+    d = P.DEFAULTS
+    assert (f'settings: {{preset: "{d["preset"]}", over: {d["over"]:g}, keep_frames: {d["keep_frames"]}, '
+            f'fps: {d["fps"]:g}, between: true, on: false}}') in js
+    assert f"ranges: {{over: [{P.OVER_RANGE[0]:g}, {P.OVER_RANGE[1]:g}], keep_s: {P.KEEP_SECONDS_MAX:g}}}" in js
+
+
 # ---- 1.2 (27 Dec 2026): Long pauses ----
 
 def test_long_pauses_pages(app):
