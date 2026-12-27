@@ -29,7 +29,7 @@ Everything it needs is inside the app (its own Python, the speech models and ffm
 
 - **The Review page opens before any interview has been run.** It shows example rows (Host and Guest, 00:00:00:00, "(text appears here)") laid out exactly like a real review, with every key and setting in place, a short note on what each one does, and three steps to get started. The real ums replace the example rows once an interview has been run.
 - **The Review key on the Interviews page is always there**, instead of being dimmed until an interview is ready.
-- **Orange keys never look greyed out** (Start, Save choices, Use in export, Leave out of export), even while they can't be pressed yet.
+- **Nothing is ever greyed out or hidden.** Every key shows on every page, and one that can't do anything yet says why when you press it.
 
 ## How it works
 
